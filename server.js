@@ -86,8 +86,9 @@ const STATUS_LABELS = {
 };
 
 function mainKeyboard() {
-  return new InlineKeyboard()
-    .webApp('◼️ Открыть AURIX', APP_URL).row()
+  const keyboard = new InlineKeyboard();
+  if (APP_URL) keyboard.webApp('◼️ Открыть AURIX', APP_URL).row();
+  return keyboard
     .text('💻 Заказать сайт', 'customer:order').text('↗ Услуги и цены', 'customer:prices').row()
     .text('▣ Портфолио', 'customer:portfolio').text('? Поддержка', 'customer:support');
 }
