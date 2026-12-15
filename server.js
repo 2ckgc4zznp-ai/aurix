@@ -10,7 +10,7 @@ const path = require('path');
 const fs = require('fs');
 const { Bot, InlineKeyboard } = require('grammy');
 
-const REQUIRED = ['BOT_TOKEN', 'PUBLIC_BASE_URL'];
+const REQUIRED = ['BOT_TOKEN'];
 for (const key of REQUIRED) {
   const value = process.env[key];
   if (!value || value.includes('PASTE_') || value.includes('your-domain')) {
