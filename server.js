@@ -6,7 +6,8 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const Database = require('better-sqlite3');
 const crypto = require('crypto');
-const path = require('path');
+const path = require('path'); 
+const fs = require('fs');
 const { Bot, InlineKeyboard } = require('grammy');
 
 const REQUIRED = ['BOT_TOKEN', 'PUBLIC_BASE_URL'];
@@ -25,6 +26,7 @@ if (!/^https:\/\//i.test(PUBLIC_BASE_URL)) {
 
 const app = express();
 const bot = new Bot(process.env.BOT_TOKEN);
+fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
 const db = new Database(path.join(__dirname, 'data', 'aurix.sqlite'));
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
