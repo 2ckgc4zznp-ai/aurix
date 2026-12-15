@@ -18,10 +18,11 @@ for (const key of REQUIRED) {
     process.exit(1);
   }
 }
-const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL.replace(/\/+$/, '');
-if (!/^https:\/\//i.test(PUBLIC_BASE_URL)) {
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').replace(/\/+$/, '');
+if (PUBLIC_BASE_URL && !/^https:\/\//i.test(PUBLIC_BASE_URL)) {
   console.error('PUBLIC_BASE_URL должен начинаться с https://');
   process.exit(1);
+}
 }
 
 const app = express();
