@@ -23,7 +23,7 @@ if (PUBLIC_BASE_URL && !/^https:\/\//i.test(PUBLIC_BASE_URL)) {
   console.error('PUBLIC_BASE_URL должен начинаться с https://');
   process.exit(1);
 }
-}
+const app = express();
 
 const app = express();
 const bot = new Bot(process.env.BOT_TOKEN);
