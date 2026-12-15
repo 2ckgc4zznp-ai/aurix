@@ -75,7 +75,7 @@ for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) putSetting.run(key,
 
 const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || '').trim();
 const isAdmin = ctx => ADMIN_ID.length > 0 && String(ctx.from?.id) === ADMIN_ID;
-const APP_URL = `${PUBLIC_BASE_URL}/app`;
+const APP_URL = PUBLIC_BASE_URL ? `${PUBLIC_BASE_URL}/app` : null;
 const conversation = new Map();
 
 const STATUS_LABELS = {
