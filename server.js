@@ -1,0 +1,437 @@
+'use strict';
+require('dotenv').config();
+
+const express = require('express');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const Database = require('better-sqlite3');
+const crypto = require('crypto');
+const path = require('path');
+const { Bot, InlineKeyboard } = require('grammy');
+
+const REQUIRED = ['BOT_TOKEN', 'PUBLIC_BASE_URL'];
+for (const key of REQUIRED) {
+  const value = process.env[key];
+  if (!value || value.includes('PASTE_') || value.includes('your-domain')) {
+    console.error(`Не настроена переменная ${key} в .env`);
+    process.exit(1);
+  }
+}
+const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL.replace(/\/+$/, '');
+if (!/^https:\/\//i.test(PUBLIC_BASE_URL)) {
+  console.error('PUBLIC_BASE_URL должен начинаться с https://');
+  process.exit(1);
+}
+
+const app = express();
+const bot = new Bot(process.env.BOT_TOKEN);
+const db = new Database(path.join(__dirname, 'data', 'aurix.sqlite'));
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+db.exec(`
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_user_id TEXT NOT NULL,
+  username TEXT NOT NULL DEFAULT '',
+  customer_name TEXT NOT NULL,
+  service TEXT NOT NULL,
+  budget TEXT NOT NULL DEFAULT '',
+  details TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new'
+    CHECK(status IN ('new','in_progress','done','cancelled')),
+  source TEXT NOT NULL DEFAULT 'bot',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_tg_user ON orders(telegram_user_id);
+CREATE TABLE IF NOT EXISTS support_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_user_id TEXT NOT NULL,
+  username TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`);
+
+const DEFAULT_SETTINGS = {
+  priceStart: 'от 500 ₽',
+  priceBusiness: 'от 2 500 ₽',
+  pricePremium: 'от 5 000 ₽',
+  telegramContact: '@aurix_support'
+};
+const putSetting = db.prepare(`
+  INSERT INTO settings(key,value) VALUES(?,?)
+  ON CONFLICT(key) DO NOTHING
+`);
+for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) putSetting.run(key, value);
+
+const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || '').trim();
+const isAdmin = ctx => ADMIN_ID.length > 0 && String(ctx.from?.id) === ADMIN_ID;
+const APP_URL = `${PUBLIC_BASE_URL}/app`;
+const conversation = new Map();
+
+const STATUS_LABELS = {
+  new: 'Новая',
+  in_progress: 'В работе',
+  done: 'Завершена',
+  cancelled: 'Отменена'
+};
+
+function mainKeyboard() {
+  return new InlineKeyboard()
+    .webApp('◼️ Открыть AURIX', APP_URL).row()
+    .text('💻 Заказать сайт', 'customer:order').text('↗ Услуги и цены', 'customer:prices').row()
+    .text('▣ Портфолио', 'customer:portfolio').text('? Поддержка', 'customer:support');
+}
+function adminKeyboard() {
+  return new InlineKeyboard()
+    .text('Новые заявки', 'admin:list:new').text('Все заявки', 'admin:list:all').row()
+    .text('Статистика', 'admin:stats').text('Инструкция', 'admin:help');
+}
+function formatOrder(order) {
+  return [
+    `Заявка #${order.id}`,
+    `Клиент: ${order.customer_name}`,
+    `Telegram: ${order.username ? '@' + order.username : 'ID ' + order.telegram_user_id}`,
+    `Услуга: ${order.service}`,
+    `Бюджет: ${order.budget || 'не указан'}`,
+    `Описание: ${order.details || '—'}`,
+    `Статус: ${STATUS_LABELS[order.status] || order.status}`,
+    `Дата: ${order.created_at}`
+  ].join('\n');
+}
+function orderAdminKeyboard(id, status) {
+  const keyboard = new InlineKeyboard();
+  if (status === 'new') keyboard.text('Взять в работу', `admin:status:${id}:in_progress`);
+  if (status === 'in_progress') keyboard.text('Завершить', `admin:status:${id}:done`);
+  keyboard.text('Отменить', `admin:status:${id}:cancelled`);
+  return keyboard;
+}
+function settings() {
+  return Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x => [x.key, x.value]));
+}
+async function notifyAdmin(text, replyMarkup) {
+  if (!ADMIN_ID) return;
+  try {
+    await bot.api.sendMessage(ADMIN_ID, text, replyMarkup ? { reply_markup: replyMarkup } : {});
+  } catch (error) {
+    console.error('Не удалось отправить сообщение администратору:', error.message);
+  }
+}
+function startOrder(ctx) {
+  conversation.set(String(ctx.from.id), { step: 'name', values: {} });
+  return ctx.reply(
+    'Отлично, давай оформим заявку. Напиши, как к тебе обращаться.\n\nДля отмены отправь /cancel.',
+    { reply_markup: new InlineKeyboard().text('Отменить', 'customer:cancel') }
+  );
+}
+async function completeChatOrder(ctx, state) {
+  const u = ctx.from;
+  const stmt = db.prepare(`
+    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
+    VALUES(?,?,?,?,?,?,?)
+  `);
+  const result = stmt.run(
+    String(u.id), u.username || '', state.values.name,
+    state.values.service, state.values.budget, state.values.details, 'bot_chat'
+  );
+  conversation.delete(String(u.id));
+  await ctx.reply(
+    `Заявка №${result.lastInsertRowid} принята!\nКоманда AURIX получила информацию и свяжется с тобой. Спасибо за доверие.`,
+    { reply_markup: mainKeyboard() }
+  );
+  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
+  await notifyAdmin(`◼️ Новая заявка из бота\n\n${formatOrder(order)}`, orderAdminKeyboard(order.id, order.status));
+}
+async function handleConversation(ctx) {
+  const key = String(ctx.from.id);
+  const state = conversation.get(key);
+  if (!state || !ctx.message?.text) return false;
+  const value = ctx.message.text.trim();
+  if (value.startsWith('/')) return false;
+
+  if (state.step === 'name') {
+    if (value.length < 2 || value.length > 60) {
+      await ctx.reply('Имя должно содержать от 2 до 60 символов. Попробуй ещё раз.');
+      return true;
+    }
+    state.values.name = value;
+    state.step = 'service';
+    await ctx.reply('Какой сайт тебе нужен?', {
+      reply_markup: new InlineKeyboard()
+        .text('Сайт-визитка', 'order:service:Сайт-визитка').row()
+        .text('Сайт для бизнеса', 'order:service:Сайт для бизнеса').row()
+        .text('Интернет-магазин', 'order:service:Интернет-магазин').row()
+        .text('Дизайн или доработка', 'order:service:Дизайн или доработка').row()
+        .text('Другая задача', 'order:service:Другая задача')
+    });
+    return true;
+  }
+  if (state.step === 'budget') {
+    state.values.budget = value.slice(0, 60);
+    state.step = 'details';
+    await ctx.reply('Коротко опиши идею и необходимые функции. Можно написать «пока не знаю».');
+    return true;
+  }
+  if (state.step === 'details') {
+    state.values.details = value.slice(0, 1000);
+    await completeChatOrder(ctx, state);
+    return true;
+  }
+  return false;
+}
+
+bot.command('start', async ctx => {
+  conversation.delete(String(ctx.from.id));
+  await ctx.reply(
+    'AURIX — DIGITAL STUDIO\n\nСоздаём сайты и цифровые решения для бизнеса и личных проектов.\nВыбери удобный способ начать:',
+    { reply_markup: mainKeyboard() }
+  );
+});
+bot.command('menu', ctx => ctx.reply('Главное меню AURIX:', { reply_markup: mainKeyboard() }));
+bot.command('order', startOrder);
+bot.command('cancel', async ctx => {
+  conversation.delete(String(ctx.from.id));
+  await ctx.reply('Оформление отменено. Главное меню:', { reply_markup: mainKeyboard() });
+});
+bot.command('prices', async ctx => {
+  const s = settings();
+  await ctx.reply(
+    `УСЛУГИ AURIX\n\nСайт-визитка — ${s.priceStart}\nСайт для бизнеса — ${s.priceBusiness}\nРасширенный сайт — ${s.pricePremium}\n\nТочная стоимость зависит от объёма и функций. Согласуем её до начала работы.`,
+    { reply_markup: mainKeyboard() }
+  );
+});
+bot.command('myid', ctx => ctx.reply(`Твой Telegram ID: ${ctx.from.id}`));
+bot.command('support', async ctx => {
+  conversation.set(String(ctx.from.id), { step: 'support', values: {} });
+  await ctx.reply('Напиши одним сообщением, чем мы можем помочь. Для отмены отправь /cancel.');
+});
+bot.command('admin', async ctx => {
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  await ctx.reply('Панель управления AURIX', { reply_markup: adminKeyboard() });
+});
+bot.command('setprice', async ctx => {
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const parts = ctx.message.text.trim().split(/\s+/);
+  const keyMap = { start: 'priceStart', business: 'priceBusiness', premium: 'pricePremium' };
+  const key = keyMap[parts[1]];
+  const value = parts.slice(2).join(' ').trim();
+  if (!key || !value || value.length > 80) {
+    return ctx.reply('Формат:\n/setprice start от 700 ₽\n/setprice business от 3000 ₽\n/setprice premium от 6000 ₽');
+  }
+  db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, value);
+  await ctx.reply(`Цена обновлена: ${value}`);
+});
+bot.command('reply', async ctx => {
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const match = ctx.message.text.match(/^\/reply(?:@\w+)?\s+(\d+)\s+([\s\S]+)$/);
+  if (!match) return ctx.reply('Формат: /reply TELEGRAM_ID текст сообщения');
+  try {
+    await bot.api.sendMessage(match[1], `Сообщение от AURIX:\n\n${match[2].slice(0, 3500)}`);
+    await ctx.reply('Сообщение отправлено.');
+  } catch {
+    await ctx.reply('Не удалось отправить сообщение. Возможно, клиент не запускал бота.');
+  }
+});
+
+bot.callbackQuery('customer:order', async ctx => {
+  await ctx.answerCallbackQuery();
+  await startOrder(ctx);
+});
+bot.callbackQuery('customer:prices', async ctx => {
+  await ctx.answerCallbackQuery();
+  const s = settings();
+  await ctx.reply(
+    `УСЛУГИ И ЦЕНЫ\n\nСайт-визитка — ${s.priceStart}\nСайт для бизнеса — ${s.priceBusiness}\nРасширенный сайт — ${s.pricePremium}\n\nЦены предварительные. Итог согласуем до начала разработки.`,
+    { reply_markup: mainKeyboard() }
+  );
+});
+bot.callbackQuery('customer:portfolio', async ctx => {
+  await ctx.answerCallbackQuery();
+  await ctx.reply('Портфолио сейчас формируется. Напиши нам, и мы покажем актуальные демонстрационные концепции.', { reply_markup: mainKeyboard() });
+});
+bot.callbackQuery('customer:support', async ctx => {
+  await ctx.answerCallbackQuery();
+  conversation.set(String(ctx.from.id), { step: 'support', values: {} });
+  await ctx.reply('Напиши вопрос одним сообщением. Мы передадим его команде AURIX. Для отмены — /cancel.');
+});
+bot.callbackQuery('customer:cancel', async ctx => {
+  await ctx.answerCallbackQuery({ text: 'Заявка отменена' });
+  conversation.delete(String(ctx.from.id));
+  await ctx.reply('Оформление отменено.', { reply_markup: mainKeyboard() });
+});
+bot.callbackQuery(/^order:service:(.+)$/, async ctx => {
+  await ctx.answerCallbackQuery();
+  const state = conversation.get(String(ctx.from.id));
+  if (!state || state.step !== 'service') return ctx.reply('Начни оформление заново командой /order.');
+  state.values.service = ctx.match[1];
+  state.step = 'budget';
+  await ctx.reply('Какой бюджет планируешь? Например: до 2 500 ₽, 2 500–5 000 ₽ или «обсудим».');
+});
+bot.callbackQuery(/^admin:list:(new|all)$/, async ctx => {
+  await ctx.answerCallbackQuery();
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const mode = ctx.match[1];
+  const rows = mode === 'new'
+    ? db.prepare("SELECT * FROM orders WHERE status='new' ORDER BY id DESC LIMIT 10").all()
+    : db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 10').all();
+  if (!rows.length) return ctx.reply('Заявок пока нет.');
+  for (const order of rows) await ctx.reply(formatOrder(order), { reply_markup: orderAdminKeyboard(order.id, order.status) });
+});
+bot.callbackQuery('admin:stats', async ctx => {
+  await ctx.answerCallbackQuery();
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const counts = db.prepare('SELECT status, COUNT(*) AS count FROM orders GROUP BY status').all();
+  const total = counts.reduce((sum, x) => sum + x.count, 0);
+  const lines = Object.entries(STATUS_LABELS).map(([key,label]) => `${label}: ${counts.find(x => x.status === key)?.count || 0}`);
+  await ctx.reply(`СТАТИСТИКА AURIX\nВсего заявок: ${total}\n${lines.join('\n')}`);
+});
+bot.callbackQuery('admin:help', async ctx => {
+  await ctx.answerCallbackQuery();
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  await ctx.reply(
+    'КОМАНДЫ АДМИНИСТРАТОРА\n/admin — панель\n/setprice start от 700 ₽ — изменить стартовую цену\n/setprice business от 3000 ₽ — цена тарифа Бизнес\n/setprice premium от 6000 ₽ — цена Премиум\n/reply TELEGRAM_ID текст — ответить клиенту\n/myid — узнать свой Telegram ID'
+  );
+});
+bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx => {
+  await ctx.answerCallbackQuery();
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const id = Number(ctx.match[1]);
+  const status = ctx.match[2];
+  const result = db.prepare('UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(status, id);
+  if (!result.changes) return ctx.reply('Заявка не найдена.');
+  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(id);
+  await ctx.reply(`Статус заявки #${id} изменён: ${STATUS_LABELS[status]}.`, { reply_markup: orderAdminKeyboard(id, status) });
+  try {
+    await bot.api.sendMessage(order.telegram_user_id, `Обновление по заявке №${id}: статус — ${STATUS_LABELS[status]}.`);
+  } catch (error) {
+    console.warn('Не удалось уведомить клиента о статусе:', error.message);
+  }
+});
+
+bot.on('message:text', async ctx => {
+  const state = conversation.get(String(ctx.from.id));
+  if (state?.step === 'support') {
+    const message = ctx.message.text.trim().slice(0, 2000);
+    const result = db.prepare('INSERT INTO support_messages(telegram_user_id,username,message) VALUES(?,?,?)')
+      .run(String(ctx.from.id), ctx.from.username || '', message);
+    conversation.delete(String(ctx.from.id));
+    await ctx.reply('Сообщение передано команде AURIX. Спасибо! Мы ответим в этом чате.', { reply_markup: mainKeyboard() });
+    await notifyAdmin(
+      `Обращение в поддержку #${result.lastInsertRowid}\nКлиент: ${ctx.from.username ? '@' + ctx.from.username : ctx.from.id}\nTelegram ID: ${ctx.from.id}\n\n${message}`
+    );
+    return;
+  }
+  await handleConversation(ctx);
+});
+
+bot.catch(error => console.error('Ошибка Telegram-бота:', error));
+
+app.disable('x-powered-by');
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://telegram.org', "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      frameAncestors: ["'none'"]
+    }
+  }
+}));
+app.use(express.json({ limit: '20kb' }));
+app.use(express.static(path.join(__dirname, 'web'), { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+
+const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
+function verifyTelegramInitData(initData) {
+  if (!initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
+  params.delete('hash');
+  const authDate = Number(params.get('auth_date'));
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isInteger(authDate) || authDate > now + 60 || now - authDate > 600) return null;
+  const dataCheckString = [...params.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join('\n');
+  const secretKey = crypto.createHmac('sha256', 'WebAppData').update(process.env.BOT_TOKEN).digest();
+  const calculated = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+  const received = Buffer.from(hash, 'hex');
+  const expected = Buffer.from(calculated, 'hex');
+  if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) return null;
+  try {
+    const user = JSON.parse(params.get('user') || '{}');
+    if (!user.id) return null;
+    return user;
+  } catch {
+    return null;
+  }
+}
+app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'web', 'app.html')));
+app.get('/health', (req, res) => res.json({ ok: true, service: 'AURIX' }));
+app.get('/api/public-config', (req, res) => {
+  const s = settings();
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    priceStart: s.priceStart,
+    priceBusiness: s.priceBusiness,
+    pricePremium: s.pricePremium
+  });
+});
+app.post('/api/orders', orderLimiter, (req, res) => {
+  const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
+  if (!user) return res.status(401).json({ error: 'Открой Mini App через Telegram и попробуй ещё раз.' });
+  const clean = value => String(value ?? '').trim();
+  const name = clean(req.body?.name);
+  const service = clean(req.body?.service);
+  const budget = clean(req.body?.budget);
+  const details = clean(req.body?.details);
+  if (name.length < 2 || name.length > 60 || service.length < 2 || service.length > 100 ||
+      budget.length > 60 || details.length > 1000) {
+    return res.status(400).json({ error: 'Проверь поля формы и ограничения по длине.' });
+  }
+  const result = db.prepare(`
+    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
+    VALUES(?,?,?,?,?,?,?)
+  `).run(String(user.id), String(user.username || '').slice(0, 64), name, service, budget, details, 'mini_app');
+  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
+  if (ADMIN_ID) {
+    const markup = new InlineKeyboard().text('Взять в работу', `admin:status:${order.id}:in_progress`);
+    bot.api.sendMessage(ADMIN_ID, `НОВАЯ ЗАЯВКА ИЗ MINI APP\n\n${formatOrder(order)}`, { reply_markup: markup })
+      .catch(error => console.error('Не удалось уведомить админа:', error.message));
+  }
+  res.status(201).json({ ok: true, id: result.lastInsertRowid });
+});
+
+const port = Number(process.env.PORT || 3000);
+const server = app.listen(port, async () => {
+  console.log(`AURIX web server запущен на порту ${port}`);
+  try {
+    await bot.start();
+    console.log('AURIX Telegram bot запущен (long polling)');
+  } catch (error) {
+    console.error('Не удалось запустить Telegram-бота:', error);
+    process.exitCode = 1;
+  }
+});
+function shutdown(signal) {
+  console.log(`${signal}: завершение работы AURIX…`);
+  bot.stop();
+  server.close(() => {
+    db.close();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));

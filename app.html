@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d"><meta name="description" content="AURIX Digital Studio — сайты и цифровые решения.">
+<title>AURIX — Digital Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#13161c;--line:#ffffff18;--white:#f7f8fa;--muted:#9da4af;--silver:#c4cbd5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Arial,sans-serif;padding-bottom:calc(25px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:auto;padding:22px 18px}.top{display:flex;align-items:center;justify-content:space-between}.logo{font-size:27px;font-weight:850;letter-spacing:3px}.sub{color:var(--muted);font-size:10px;letter-spacing:3px}.badge{border:1px solid #ffffff24;padding:6px 10px;border-radius:30px;font-size:10px;color:#d1d6de;letter-spacing:1px}
+.hero{padding:48px 0 34px}.eyebrow{color:#b8c0cb;font-size:10px;letter-spacing:2.4px;text-transform:uppercase}.hero h1{font-size:clamp(43px,12vw,62px);line-height:.98;letter-spacing:-2.8px;margin:12px 0}.hero h1 span{color:#aab2bd}.hero p{color:var(--muted);max-width:460px;font-size:15px}
+.panel{background:linear-gradient(145deg,#171b23,#101319);border:1px solid var(--line);border-radius:19px;padding:20px;margin:13px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:1px solid var(--line);background:#ffffff07;border-radius:14px;padding:16px;min-height:105px}.tile b{display:block;margin:8px 0 2px}.tile span{color:var(--muted);font-size:12px}.tile i{font-style:normal;font-size:22px;color:var(--silver)}h2{font-size:19px;margin:0 0 15px;letter-spacing:-.3px}
+.price{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.price:first-of-type{border-top:0}.price strong{white-space:nowrap;color:#f1f3f6}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#b7bec8}.field input,.field select,.field textarea{width:100%;border:1px solid #ffffff24;border-radius:11px;background:#090d13;color:#fff;padding:13px;font:inherit}.field textarea{min-height:95px;resize:vertical}.btn{width:100%;border:0;border-radius:12px;padding:15px;background:#f1f3f6;color:#090a0d;font-weight:800;font-size:14px;cursor:pointer}.btn:disabled{opacity:.5}.muted{color:var(--muted);font-size:12px}.status{min-height:20px;color:#c4cbd5;font-size:13px;margin-top:10px}.foot{text-align:center;color:#747c88;font-size:11px;padding:22px 0}.tile,.panel{animation:fade .45s ease both}.tile:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}.tile:nth-child(4){animation-delay:.12s}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(min-width:600px){.hero{padding-top:62px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div><div class="logo">AURIX</div><div class="sub">DIGITAL STUDIO</div></div><span class="badge">BLACK / WHITE / SILVER</span></header>
+<section class="hero"><div class="eyebrow">Digital solutions · Made with purpose</div><h1>Идеи становятся<br><span>цифровыми.</span></h1><p>Создаём современные сайты и цифровые решения для бизнеса, проектов и личных брендов. Продумываем дизайн, структуру и детали.</p></section>
+<section class="panel"><h2>Что мы делаем</h2><div class="grid">
+<div class="tile"><i>⌘</i><b>Создание сайтов</b><span>Лендинги и сайты бизнеса</span></div>
+<div class="tile"><i>◇</i><b>Дизайн</b><span>Стиль и интерфейсы</span></div>
+<div class="tile"><i>↗</i><b>Доработка</b><span>Улучшение сайтов</span></div>
+<div class="tile"><i>◎</i><b>Поддержка</b><span>Помощь и развитие</span></div>
+</div></section>
+<section class="panel"><h2>Услуги и цены</h2>
+<div class="price"><span>Сайт-визитка</span><strong id="priceStart">от 500 ₽</strong></div>
+<div class="price"><span>Сайт для бизнеса</span><strong id="priceBusiness">от 2 500 ₽</strong></div>
+<div class="price"><span>Расширенный сайт</span><strong id="pricePremium">от 5 000 ₽</strong></div>
+<p class="muted">Стоимость зависит от задачи и объёма работ. Итог согласуем до начала разработки.</p></section>
+<section class="panel" id="order"><h2>Расскажи о своём проекте</h2><form id="orderForm">
+<div class="field"><label for="name">Как к тебе обращаться *</label><input id="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Имя"></div>
+<div class="field"><label for="service">Какая услуга нужна? *</label><select id="service"><option>Сайт-визитка</option><option>Сайт для бизнеса</option><option>Расширенный сайт</option><option>Интернет-магазин</option><option>Дизайн / доработка</option><option>Консультация</option></select></div>
+<div class="field"><label for="budget">Примерный бюджет</label><select id="budget"><option>До 1 000 ₽</option><option>1 000–2 500 ₽</option><option>2 500–5 000 ₽</option><option>Обсудим</option></select></div>
+<div class="field"><label for="details">Расскажи о проекте</label><textarea id="details" maxlength="1000" placeholder="Что нужно сделать? Какие функции важны?"></textarea></div>
+<button class="btn" type="submit">Отправить заявку ↗</button>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<p class="muted">Отправляя заявку, ты разрешаешь AURIX использовать указанные данные для связи по этому обращению.</p>
+</form></section>
+<div class="foot">AURIX DIGITAL STUDIO<br>CREATE. DEVELOP. LAUNCH.</div>
+</div>
+<script>
+'use strict';
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#090a0d');tg.setBackgroundColor('#090a0d')}catch(e){}}
+fetch('/api/public-config').then(r=>r.ok?r.json():null).then(cfg=>{
+ if(!cfg)return;
+ for(const key of ['priceStart','priceBusiness','pricePremium']){
+  const node=document.getElementById(key);if(node&&cfg[key])node.textContent=cfg[key];
+ }
+}).catch(()=>{});
+document.getElementById('orderForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,status=document.getElementById('status'),button=form.querySelector('button');
+ if(!form.reportValidity())return;
+ button.disabled=true;status.textContent='Отправляем заявку…';
+ try{
+  if(!tg?.initData)throw new Error('Открой Mini App через Telegram, чтобы отправить заявку.');
+  const response=await fetch('/api/orders',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},
+   body:JSON.stringify({
+    name:document.getElementById('name').value,
+    service:document.getElementById('service').value,
+    budget:document.getElementById('budget').value,
+    details:document.getElementById('details').value
+   })
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку.');
+  status.textContent=`Заявка №${result.id} принята. Команда AURIX свяжется с тобой.`;
+  form.reset();
+  tg.HapticFeedback?.notificationOccurred('success');
+ }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+});
+</script></body></html>
