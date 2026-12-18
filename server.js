@@ -387,6 +387,20 @@ bot.callbackQuery(/^order:service:(.+)$/, async ctx => {
   state.step = 'budget';
   await ctx.reply('Какой бюджет планируешь? Например: до 2 500 ₽, 2 500–5 000 ₽ или «обсудим».');
 });
+
+bot.callbackQuery(/^support:reply:(\d+)$/, async ctx => {
+  if (!isAdmin(ctx)) {
+    await ctx.answerCallbackQuery({ text: 'Доступ закрыт', show_alert: true });
+    return;
+  }
+  await ctx.answerCallbackQuery({ text: 'Напиши ответ следующим сообщением.' });
+  const supportId = Number(ctx.match[1]);
+  const ticket = db.prepare('SELECT * FROM support_messages WHERE id=?').get(supportId);
+  if (!ticket) return ctx.reply('Обращение не найдено.');
+  setConversation(ctx.from.id, { step: 'admin_support_reply', values: { supportId, userId: ticket.telegram_user_id } });
+  await ctx.reply('Ответ на обращение #' + supportId + '. Напиши текст следующим сообщением или отправь /cancel.');
+});
+
 bot.callbackQuery(/^admin:list:(new|all)$/, async ctx => {
   await ctx.answerCallbackQuery();
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
@@ -429,6 +443,29 @@ bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx
 });
 
 bot.on('message:text', async ctx => {
+  if (isAdmin(ctx)) {
+    const adminState = getConversation(ctx.from.id);
+    if (adminState?.step === 'admin_support_reply') {
+      const answer = ctx.message.text.trim().slice(0, 3500);
+      if (answer === '/cancel') {
+        conversation.delete(String(ctx.from.id));
+        await ctx.reply('Ответ отменён.', { reply_markup: adminKeyboard() });
+        return;
+      }
+      if (!answer) return ctx.reply('Напиши текст ответа или /cancel.');
+      try {
+        await bot.api.sendMessage(adminState.values.userId, 'Ответ поддержки AURIX:\n\n' + answer);
+        db.prepare('INSERT INTO support_messages(telegram_user_id,username,message) VALUES(?,?,?)')
+          .run(String(adminState.values.userId), 'AURIX Support', answer);
+        conversation.delete(String(ctx.from.id));
+        await ctx.reply('Ответ отправлен клиенту.', { reply_markup: adminKeyboard() });
+      } catch (error) {
+        console.error('Не удалось отправить ответ поддержки:', error.message);
+        await ctx.reply('Не удалось доставить ответ. Возможно, клиент ещё не запускал бота.');
+      }
+      return;
+    }
+  }
   const state = getConversation(ctx.from.id);
   if (state?.step === 'support') {
     const message = ctx.message.text.trim().slice(0, 2000);
@@ -600,6 +637,29 @@ app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res
   await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
+
+app.post('/api/support', orderLimiter, requireTelegramUser, async (req, res) => {
+  const user = req.telegramUser;
+  const name = String(req.body?.name ?? '').trim().slice(0, 60);
+  const message = String(req.body?.message ?? '').trim();
+  if (message.length < 3 || message.length > 2000) {
+    return res.status(400).json({ error: 'Напиши сообщение от 3 до 2000 символов.' });
+  }
+  const result = db.prepare('INSERT INTO support_messages(telegram_user_id,username,message) VALUES(?,?,?)')
+    .run(String(user.id), String(user.username || '').slice(0, 64), message);
+  const keyboard = new InlineKeyboard().text('↩️ Ответить клиенту', 'support:reply:' + result.lastInsertRowid);
+  const label = name || [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Клиент';
+  await notifyAdmin(
+    'НОВОЕ ОБРАЩЕНИЕ В ПОДДЕРЖКУ #' + result.lastInsertRowid +
+    '\nКлиент: ' + label +
+    '\nTelegram: ' + (user.username ? '@' + user.username : user.id) +
+    '\nTelegram ID: ' + user.id +
+    '\n\n' + message,
+    keyboard
+  );
+  res.status(201).json({ ok: true, id: result.lastInsertRowid });
+});
+
 app.post('/api/orders', orderLimiter, requireTelegramUser, (req, res) => {
   const user = req.telegramUser;
   const clean = value => String(value ?? '').trim();
