@@ -422,6 +422,18 @@ body{margin:0}
     <div class="success-state" id="successState" hidden><div class="success-icon" aria-hidden="true">✓</div><h3>Заявка отправлена</h3><p>Спасибо! Номер заявки поможет мне быстро найти ваше обращение, когда мы продолжим общение.</p><div class="success-number" id="successNumber">Заявка №—</div><button class="submit-order" id="continueShopping" type="button">Вернуться в каталог</button></div>
   </section>
 </div>
+
+<div class="overlay" id="supportOverlay" hidden>
+<section class="drawer" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+<div class="drawer-handle" aria-hidden="true"></div>
+<div class="drawer-header"><div><div class="eyebrow">AURIX · SUPPORT</div><h2 id="supportTitle">Поддержка</h2></div><button class="drawer-close" id="closeSupport" type="button" aria-label="Закрыть поддержку">×</button></div>
+<div id="supportContent"><p class="total-note">Опиши вопрос — сообщение попадёт команде AURIX. Ответ придёт сюда же, в Telegram.</p>
+<form id="supportForm"><div class="field"><label for="supportName">Как к вам обращаться</label><input id="supportName" maxlength="60" autocomplete="name" placeholder="Ваше имя"></div>
+<div class="field"><label for="supportMessage">Ваш вопрос *</label><textarea id="supportMessage" required minlength="3" maxlength="2000" placeholder="Напишите, чем мы можем помочь…"></textarea></div>
+<button class="submit-order" id="sendSupport" type="submit">Отправить сообщение ↗</button><div class="form-status" id="supportStatus" role="status" aria-live="polite"></div></form></div>
+<div class="success-state" id="supportSuccess" hidden><div class="success-icon">✓</div><h3>Сообщение отправлено</h3><p>Мы получили обращение. Ответ придёт в этот Telegram-чат.</p><button class="submit-order" id="supportDone" type="button">Готово</button></div>
+</section></div>
+
 <script>
 'use strict';
 (function(){
@@ -432,7 +444,7 @@ body{margin:0}
   const numberFormat=new Intl.NumberFormat('ru-RU');
   const money=value=>numberFormat.format(Number(value||0))+' ₽';
   const productsNode=$('products'),overlay=$('cartOverlay'),statusNode=$('formStatus');
-  let previousFocus=null,backButtonHandler=null;
+  let previousFocus=null,backButtonHandler=null,supportBackHandler=null,supportSubmitting=false;
   function pluralServices(count){
     const n=count%100,last=count%10,word=n>=11&&n<=14?'услуг':last===1?'услуга':last>=2&&last<=4?'услуги':'услуг';
     return count+' '+word;
@@ -512,7 +524,21 @@ body{margin:0}
       backButtonHandler=null;if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
     }
   }
-  function openSupport(){const url='https://t.me/AurixWebBot';if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink(url);else window.location.href=url;}
+  function setSupportOpen(open){
+    const supportOverlay=$('supportOverlay');
+    if(open===!supportOverlay.hidden)return;
+    supportOverlay.hidden=!open;
+    document.body.style.overflow=open?'hidden':(!overlay.hidden?'hidden':'');
+    if(open){
+      previousFocus=document.activeElement;$('supportMessage').focus();
+      if(tg&&tg.BackButton){supportBackHandler=()=>setSupportOpen(false);tg.BackButton.onClick(supportBackHandler);tg.BackButton.show();}
+    }else{
+      if(tg&&tg.BackButton&&supportBackHandler){tg.BackButton.offClick(supportBackHandler);supportBackHandler=null;}
+      if(tg&&tg.BackButton&&overlay.hidden)tg.BackButton.hide();
+      if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
+    }
+  }
+  function openSupport(){$('supportSuccess').hidden=true;$('supportContent').hidden=false;$('supportStatus').textContent='';$('supportStatus').classList.remove('error');setSupportOpen(true);}
   async function loadCatalog(){
     productsNode.innerHTML='<div class="empty-state">Загружаем каталог AURIX…</div>';
     try{
@@ -538,6 +564,26 @@ body{margin:0}
   overlay.addEventListener('click',event=>{if(event.target===overlay)setCartOpen(false);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)setCartOpen(false);});
   $('supportButton').addEventListener('click',openSupport);$('supportCta').addEventListener('click',openSupport);
+  $('closeSupport').addEventListener('click',()=>setSupportOpen(false));
+  $('supportDone').addEventListener('click',()=>setSupportOpen(false));
+  $('supportOverlay').addEventListener('click',event=>{if(event.target===$('supportOverlay'))setSupportOpen(false);});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('supportOverlay').hidden)setSupportOpen(false);});
+  $('supportForm').addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,button=$('sendSupport'),message=$('supportMessage').value.trim();
+    if(supportSubmitting||!form.reportValidity())return;
+    if(!tg||!tg.initData){$('supportStatus').textContent='Откройте Mini App через Telegram, чтобы написать в поддержку.';$('supportStatus').classList.add('error');return;}
+    supportSubmitting=true;button.disabled=true;button.textContent='Отправляем…';$('supportStatus').textContent='Передаём сообщение команде…';$('supportStatus').classList.remove('error');
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},signal:controller.signal,body:JSON.stringify({name:$('supportName').value.trim(),message})});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Не удалось отправить сообщение.');
+      form.reset();$('supportContent').hidden=true;$('supportSuccess').hidden=false;
+      if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+    }catch(error){
+      $('supportStatus').textContent=error.name==='AbortError'?'Сервер не ответил вовремя. Попробуйте ещё раз.':error.message||'Ошибка соединения.';$('supportStatus').classList.add('error');
+      if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('error');
+    }finally{clearTimeout(timeout);supportSubmitting=false;button.disabled=false;button.textContent='Отправить сообщение ↗';}
+  });
   $('checkoutForm').addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,button=$('submitOrder');
     if(state.submitting||!form.reportValidity())return;
