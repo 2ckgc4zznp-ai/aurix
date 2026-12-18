@@ -477,8 +477,10 @@ bot.on('message:text', async ctx => {
       .run(String(ctx.from.id), ctx.from.username || '', message);
     conversation.delete(String(ctx.from.id));
     await ctx.reply('Сообщение получил, спасибо! Отвечу тебе в этом чате.', { reply_markup: mainKeyboard() });
+    const supportKeyboard = new InlineKeyboard().text('↩️ Ответить клиенту', 'support:reply:' + result.lastInsertRowid);
     await notifyAdmin(
-      `Обращение в поддержку #${result.lastInsertRowid}\nКлиент: ${ctx.from.username ? '@' + ctx.from.username : ctx.from.id}\nTelegram ID: ${ctx.from.id}\n\n${message}`
+      `Обращение в поддержку #${result.lastInsertRowid}\nКлиент: ${ctx.from.username ? '@' + ctx.from.username : ctx.from.id}\nTelegram ID: ${ctx.from.id}\n\n${message}`,
+      supportKeyboard
     );
     return;
   }
