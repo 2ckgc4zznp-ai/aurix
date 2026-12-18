@@ -6,6 +6,17 @@ const htmlPath = path.join(__dirname, '..', 'app.html');
 if (!fs.existsSync(htmlPath)) {
   throw new Error('Mini App page is missing: ' + htmlPath);
 }
+const serverPath = path.join(__dirname, '..', 'server.js');
+const server = fs.readFileSync(serverPath, 'utf8');
+if (server.includes(String.raw`split(/\\s+/)`)) {
+  throw new Error('Store admin command contains an incorrectly escaped whitespace pattern.');
+}
+if (server.includes(String.raw`join('\\\\n')`)) {
+  throw new Error('Store checkout details contain an incorrectly escaped newline.');
+}
+if (!server.includes("path.join(__dirname, 'app.html')")) {
+  throw new Error('Mini App route does not point to the tracked app.html file.');
+}
 const html = fs.readFileSync(htmlPath, 'utf8');
 const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])

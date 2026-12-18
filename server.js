@@ -281,7 +281,7 @@ bot.command('admin', async ctx => {
 });
 bot.command('setstoreprice', async ctx => {
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
-  const parts = ctx.message.text.trim().split(/\\s+/);
+  const parts = ctx.message.text.trim().split(/\s+/);
   const keyMap = {
     landing: 'storePriceLanding',
     business: 'storePriceBusiness',
@@ -291,7 +291,7 @@ bot.command('setstoreprice', async ctx => {
   const key = keyMap[parts[1]];
   const amount = Number(parts[2]);
   if (!key || !Number.isSafeInteger(amount) || amount < 0 || amount > 1000000) {
-    return ctx.reply('Формат:\\n/setstoreprice landing 500\\n/setstoreprice business 2500\\n/setstoreprice premium 5000\\n/setstoreprice design 0 (цена по запросу)');
+    return ctx.reply('Формат:\n/setstoreprice landing 500\n/setstoreprice business 2500\n/setstoreprice premium 5000\n/setstoreprice design 0 (цена по запросу)');
   }
   db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
     .run(key, String(amount));
@@ -525,7 +525,7 @@ app.post('/api/store/orders', orderLimiter, (req, res) => {
     ...itemLines,
     'Контакт для связи: ' + contact,
     comment ? 'Комментарий: ' + comment : ''
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
   const budget = total > 0
     ? 'Предварительно от ' + total.toLocaleString('ru-RU') + ' ₽'
     : 'Стоимость уточняется';
@@ -544,7 +544,7 @@ app.post('/api/store/orders', orderLimiter, (req, res) => {
   );
 
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
-  notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
 app.post('/api/orders', orderLimiter, (req, res) => {
