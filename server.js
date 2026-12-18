@@ -235,7 +235,7 @@ async function completeChatOrder(ctx, state) {
 }
 async function handleConversation(ctx) {
   const key = String(ctx.from.id);
-  const state = conversation.get(key);
+  const state = getConversation(key);
   if (!state || !ctx.message?.text) return false;
   const value = ctx.message.text.trim();
   if (value.startsWith('/')) return false;
@@ -371,7 +371,7 @@ bot.callbackQuery('customer:portfolio', async ctx => {
 });
 bot.callbackQuery('customer:support', async ctx => {
   await ctx.answerCallbackQuery();
-  conversation.set(String(ctx.from.id), { step: 'support', values: {} });
+  setConversation(ctx.from.id, { step: 'support', values: {} });
   await ctx.reply('💬 Напишите сообщение одним текстом — я прочитаю и отвечу здесь. Чтобы вернуться в меню, отправьте /menu.');
 });
 bot.callbackQuery('customer:cancel', async ctx => {
@@ -429,7 +429,7 @@ bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx
 });
 
 bot.on('message:text', async ctx => {
-  const state = conversation.get(String(ctx.from.id));
+  const state = getConversation(ctx.from.id);
   if (state?.step === 'support') {
     const message = ctx.message.text.trim().slice(0, 2000);
     if (!message) {
