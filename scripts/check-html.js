@@ -37,6 +37,10 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','/api/store/catalog','/api/store/orders','/api/support']) {
   if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
 }
+
+if (!html.includes('id="snowfall"') || !html.includes('snowfall-flake') || !html.includes('@keyframes snowfall-drift')) {
+  throw new Error('Animated snowfall background is missing.');
+}
 const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicateIds.length) throw new Error('Duplicate HTML ids found: ' + [...new Set(duplicateIds)].join(', '));
