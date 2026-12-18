@@ -132,7 +132,7 @@ function setConversation(userId, state) {
 }
 function getConversation(userId) {
   const key = String(userId);
-  const state = getConversation(key);
+  const state = conversation.get(key);
   if (!state) return null;
   if (!Number.isFinite(state.expiresAt) || state.expiresAt <= Date.now()) {
     conversation.delete(key);
