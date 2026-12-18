@@ -60,5 +60,6 @@ inlineScripts.forEach((source, index) => {
 });
 if (!html.includes('prefers-reduced-motion:reduce') && !html.includes('prefers-reduced-motion: reduce')) throw new Error('Reduced-motion accessibility support is missing.');
 if (!html.includes('snow-ground') || !html.includes('animationiteration')) throw new Error('Snow accumulation effect is missing.');
+if (html.includes('ориентир)') || html.includes('+1 000 ₽') || html.includes('+1 500 ₽')) throw new Error('Estimator must not invent unapproved add-on prices.');
 if (!server.includes('WHERE telegram_user_id = ?') || !server.includes('req.telegramUser.id')) throw new Error('Client account query must be scoped to the authenticated Telegram user.');
 console.log('AURIX quality checks passed: server, authenticated account, unique HTML ids, accessibility, catalog, checkout, support and ' + inlineScripts.length + ' Mini App script block(s).');
