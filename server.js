@@ -344,7 +344,7 @@ bot.callbackQuery('customer:prices', async ctx => {
 });
 bot.callbackQuery('customer:portfolio', async ctx => {
   await ctx.answerCallbackQuery();
-  await ctx.reply('🖼 ПОРТФОЛИО\\n\\nСейчас собираю примеры работ в одном месте. Пока можно написать, какой сайт вам нужен — расскажу о подходящем формате и покажу доступные примеры лично.', { reply_markup: new InlineKeyboard().text('💬 Обсудить проект', 'customer:support').row().text('↩️ В главное меню', 'customer:menu') });
+  await ctx.reply('🖼 ПОРТФОЛИО\n\nСейчас собираю примеры работ в одном месте. Пока можно написать, какой сайт вам нужен — расскажу о подходящем формате и покажу доступные примеры лично.', { reply_markup: new InlineKeyboard().text('💬 Обсудить проект', 'customer:support').row().text('↩️ В главное меню', 'customer:menu') });
 });
 bot.callbackQuery('customer:support', async ctx => {
   await ctx.answerCallbackQuery();
