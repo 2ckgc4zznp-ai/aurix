@@ -405,6 +405,34 @@ button:active, a.primary-link:active {
 }
 @media(prefers-reduced-motion:reduce){.snowfall{display:none!important}.snowfall-flake{animation:none!important}}
 
+
+/* Living AURIX centerpiece — subtle motion, glow and a passing light reflection. */
+.hero-art.aurix-living{isolation:isolate}
+.hero-art.aurix-living .art-orbit{animation:aurix-orbit-turn 28s linear infinite}
+.hero-art.aurix-living .art-core.aurix-living-core{
+ position:relative;overflow:hidden;transform-origin:center;
+ animation:aurix-core-float 5.8s ease-in-out infinite,aurix-core-glow 4.2s ease-in-out infinite;
+}
+.hero-art.aurix-living .art-core.aurix-living-core:before{
+ content:"";position:absolute;inset:-65%;z-index:0;pointer-events:none;
+ background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.03) 44%,rgba(224,203,255,.34) 50%,rgba(255,255,255,.06) 56%,transparent 63%);
+ transform:translateX(-75%) rotate(18deg);
+ animation:aurix-logo-sheen 6.5s ease-in-out infinite;
+}
+.hero-art.aurix-living .art-core .aurix-symbol{position:relative;z-index:1;animation:aurix-symbol-breathe 5.8s ease-in-out infinite}
+.hero-art.aurix-living .art-dot.one{animation:aurix-dot-pulse 3.2s ease-in-out infinite}
+.hero-art.aurix-living .art-dot.two{animation:aurix-dot-pulse 4.1s ease-in-out -1.4s infinite}
+@keyframes aurix-core-float{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-9px,0) rotate(1.5deg)}}
+@keyframes aurix-core-glow{0%,100%{box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.2),0 0 48px rgba(142,91,223,.16)}50%{box-shadow:0 28px 78px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.3),0 0 82px rgba(164,112,255,.38)}}
+@keyframes aurix-logo-sheen{0%,20%{transform:translateX(-85%) rotate(18deg);opacity:0}38%{opacity:1}62%,100%{transform:translateX(85%) rotate(18deg);opacity:0}}
+@keyframes aurix-symbol-breathe{0%,100%{filter:drop-shadow(0 0 12px rgba(174,130,255,.28))}50%{filter:drop-shadow(0 0 23px rgba(195,158,255,.7))}}
+@keyframes aurix-orbit-turn{to{transform:rotate(360deg)}}
+@keyframes aurix-dot-pulse{0%,100%{opacity:.55;scale:.82}50%{opacity:1;scale:1.28}}
+@media(prefers-reduced-motion:reduce){
+ .hero-art.aurix-living .art-orbit,.hero-art.aurix-living .art-core.aurix-living-core,
+ .hero-art.aurix-living .art-core .aurix-symbol,.hero-art.aurix-living .art-dot{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -419,7 +447,7 @@ button:active, a.primary-link:active {
 <main id="top" class="shell">
   <section class="hero">
     <div><div class="eyebrow">AURIX · ВЕБ-СТУДИЯ</div><h1>Сайт, который<span>работает на ваше дело.</span></h1><p class="hero-copy">Разрабатываю сайты для компаний, специалистов и новых проектов. Вникаю в задачу, продумываю структуру и дизайн, собираю всё в цельный продукт. Без лишних функций и обещаний ради красивых слов.</p><div class="hero-actions"><a class="primary-link" href="#catalog">Посмотреть услуги <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="secondary-note">Без шаблонных решений и лишней суеты.</span></div></div>
-    <div class="hero-art" aria-label="Визуальный знак AURIX"><div class="art-orbit"></div><div class="art-core"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetalHero" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetalHero)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
+    <div class="hero-art aurix-living" aria-label="Анимированный логотип AURIX"><div class="art-orbit"></div><div class="art-core aurix-living-core"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetalHero" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetalHero)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
   </section>
   <section class="trust-strip" aria-label="Принципы работы">
     <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.2 17 19.5 6.5"/><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg></span><span class="trust-copy"><strong>Сначала разбираюсь</strong><span>Не предлагаю лишнего</span></span></div>
