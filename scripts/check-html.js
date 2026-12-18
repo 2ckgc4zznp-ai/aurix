@@ -30,18 +30,18 @@ if (!orderJoin || orderJoin[1] !== '\\n') {
   throw new Error('Store order details must use real newline separators.');
 }
 
-if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'") || !server.includes("app.post('/api/support'")) {
+if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'") || !server.includes("app.post('/api/support'") || !server.includes("app.get('/api/account', requireTelegramUser")) {
   throw new Error('Store catalog, checkout, or support endpoint is missing.');
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
-for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','/api/store/catalog','/api/store/orders','/api/support']) {
+for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
   if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
 }
 
 if (!html.includes('id="snowfall"') || !html.includes('snowfall-flake') || !html.includes('@keyframes snowfall-drift')) {
   throw new Error('Animated snowfall background is missing.');
 }
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicateIds.length) throw new Error('Duplicate HTML ids found: ' + [...new Set(duplicateIds)].join(', '));
 if (!html.includes('button:active') || !html.includes('transform: none !important;')) {
@@ -58,4 +58,7 @@ inlineScripts.forEach((source, index) => {
     throw new Error('Mini App JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message);
   }
 });
-console.log('AURIX quality checks passed: server, Telegram embedding, consent, catalog, checkout and ' + inlineScripts.length + ' Mini App script block(s).');
+if (!html.includes('prefers-reduced-motion:reduce') && !html.includes('prefers-reduced-motion: reduce')) throw new Error('Reduced-motion accessibility support is missing.');
+if (!html.includes('snow-ground') || !html.includes('animationiteration')) throw new Error('Snow accumulation effect is missing.');
+if (!server.includes('WHERE telegram_user_id = ?') || !server.includes('req.telegramUser.id')) throw new Error('Client account query must be scoped to the authenticated Telegram user.');
+console.log('AURIX quality checks passed: server, authenticated account, unique HTML ids, accessibility, catalog, checkout, support and ' + inlineScripts.length + ' Mini App script block(s).');
