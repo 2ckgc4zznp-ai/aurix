@@ -130,7 +130,7 @@ const STATUS_LABELS = {
 
 function mainKeyboard() {
   const keyboard = new InlineKeyboard();
-  if (APP_URL) keyboard.webApp('◼️ Открыть AURIX', APP_URL).row();
+  if (APP_URL) keyboard.webApp('🛍 Открыть магазин', APP_URL).row();
   return keyboard
     .text('💻 Заказать сайт', 'customer:order').text('↗ Услуги и цены', 'customer:prices').row()
     .text('▣ Портфолио', 'customer:portfolio').text('? Поддержка', 'customer:support');
@@ -431,7 +431,7 @@ app.use(helmet({
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
-      frameAncestors: ["'none'"]
+      frameAncestors: ["'self'", 'https://web.telegram.org', 'https://*.telegram.org']
     }
   }
 }));
@@ -466,7 +466,11 @@ function verifyTelegramInitData(initData) {
   }
 }
 app.get('/', (req, res) => res.redirect(302, '/app'));
-app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'app.html')));
+app.get('/app', (req, res) => {
+  res.set('Cache-Control', 'private, no-store, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.sendFile(path.join(__dirname, 'app.html'));
+});
 app.get('/health', (req, res) => res.json({ ok: true, service: 'AURIX' }));
 app.get('/api/public-config', (req, res) => {
   const s = settings();
@@ -494,6 +498,7 @@ app.post('/api/store/orders', orderLimiter, (req, res) => {
   if (customerName.length < 2 || customerName.length > 60 ||
       contact.length < 3 || contact.length > 100 ||
       comment.length > 600 ||
+      req.body?.consent !== true ||
       !Array.isArray(requestedItems) || requestedItems.length < 1 || requestedItems.length > STORE_PRODUCTS.length) {
     return res.status(400).json({ error: 'Проверь имя, контакт и состав заказа.' });
   }
@@ -524,6 +529,7 @@ app.post('/api/store/orders', orderLimiter, (req, res) => {
     'Позиции:',
     ...itemLines,
     'Контакт для связи: ' + contact,
+    'Согласие на связь: да',
     comment ? 'Комментарий: ' + comment : ''
   ].filter(Boolean).join('\n');
   const budget = total > 0
@@ -544,7 +550,7 @@ app.post('/api/store/orders', orderLimiter, (req, res) => {
   );
 
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
-  notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
 app.post('/api/orders', orderLimiter, (req, res) => {

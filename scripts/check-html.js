@@ -9,6 +9,12 @@ if (!fs.existsSync(htmlPath)) throw new Error('Mini App page is missing: ' + htm
 if (!fs.existsSync(serverPath)) throw new Error('Server file is missing: ' + serverPath);
 
 const server = fs.readFileSync(serverPath, 'utf8');
+if (!server.includes("https://web.telegram.org")) {
+  throw new Error('CSP does not allow Telegram Web to embed the Mini App.');
+}
+if (!server.includes("req.body?.consent !== true")) {
+  throw new Error('Server must validate explicit order consent.');
+}
 if (!server.includes("path.join(__dirname, 'app.html')")) {
   throw new Error('Mini App route does not point to the tracked app.html file.');
 }
@@ -21,7 +27,13 @@ if (!orderJoin || orderJoin[1] !== '\\n') {
   throw new Error('Store order details must use real newline separators.');
 }
 
+if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'")) {
+  throw new Error('Store catalog or checkout endpoint is missing.');
+}
 const html = fs.readFileSync(htmlPath, 'utf8');
+for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','/api/store/catalog','/api/store/orders']) {
+  if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
+}
 const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim().length > 0);
@@ -33,4 +45,4 @@ inlineScripts.forEach((source, index) => {
     throw new Error('Mini App JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message);
   }
 });
-console.log('AURIX checks passed: server.js, catalog/order routes and ' + inlineScripts.length + ' Mini App script block(s).');
+console.log('AURIX quality checks passed: server, Telegram embedding, consent, catalog, checkout and ' + inlineScripts.length + ' Mini App script block(s).');
