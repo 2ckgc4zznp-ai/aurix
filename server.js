@@ -260,7 +260,10 @@ bot.command('start', async ctx => {
   );
 });
 bot.command('menu', ctx => ctx.reply('AURIX · Главное меню\\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() }));
-bot.callbackQuery('customer:menu', async ctx => {\n  await ctx.answerCallbackQuery();\n  await ctx.reply('AURIX · Главное меню\\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() });\n});
+bot.callbackQuery('customer:menu', async ctx => {
+  await ctx.answerCallbackQuery();
+  await ctx.reply('AURIX · Главное меню\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() });
+});
 bot.command('order', startOrder);
 bot.command('cancel', async ctx => {
   conversation.delete(String(ctx.from.id));
