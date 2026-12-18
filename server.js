@@ -94,7 +94,7 @@ const STORE_PRODUCTS = [
   {
     id: 'premium',
     category: 'Сайты',
-    name: 'Много страниц и функций сайт / магазин',
+    name: 'Сайт с несколькими страницами или интернет-магазин',
     description: 'Если одной страницы уже мало: несколько разделов, каталог или магазин. Состав работ обсудим заранее, чтобы не добавлять ненужные функции.',
     priceKey: 'storePricePremium',
     icon: '◇',
@@ -259,7 +259,7 @@ bot.command('start', async ctx => {
     { reply_markup: mainKeyboard() }
   );
 });
-bot.command('menu', ctx => ctx.reply('AURIX · Главное меню\\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() }));
+bot.command('menu', ctx => ctx.reply('AURIX · Главное меню\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() }));
 bot.callbackQuery('customer:menu', async ctx => {
   await ctx.answerCallbackQuery();
   await ctx.reply('AURIX · Главное меню\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() });
