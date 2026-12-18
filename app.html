@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090b0e">
+<meta name="theme-color" content="#f3f1e9">
 <meta name="description" content="AURIX — цифровые услуги, разработка сайтов и дизайн. Выберите услугу и отправьте заявку прямо в Telegram.">
 <title>AURIX — цифровая студия</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -93,6 +93,172 @@ button,input,textarea{font:inherit}button{color:inherit}button:focus-visible,inp
 @media(max-width:700px){.shell{width:min(calc(100% - 32px),var(--content))}.hero{grid-template-columns:1fr;gap:27px;padding:57px 0 43px}.hero h1{max-width:590px;letter-spacing:-3.3px}.hero-art{min-height:230px}.art-core{width:90px;height:90px;border-radius:27px;font-size:35px}.trust-strip{margin-bottom:55px}.trust-item{padding:13px 11px;gap:8px;align-items:flex-start}.trust-icon{width:27px;height:27px;flex-basis:27px;border-radius:9px}.trust-icon svg{width:13px;height:13px}.trust-copy strong{font-size:10px;line-height:1.3}.trust-copy span{font-size:9px;line-height:1.35}.section{padding-bottom:54px}.process-section{padding:21px}}
 @media(max-width:480px){.topbar{min-height:70px}.brand-mark{width:38px;height:38px}.brand-name{font-size:19px}.support-link{font-size:0;padding:9px}.support-link svg{width:18px;height:18px}.hero{padding-top:48px}.hero h1{font-size:clamp(40px,11vw,54px);letter-spacing:-2.8px}.hero-copy{font-size:13px}.hero-actions{gap:10px}.trust-strip{grid-template-columns:1fr;margin-bottom:47px}.trust-item{min-height:58px;padding:12px 15px;align-items:center}.trust-item+.trust-item{border-left:0;border-top:1px solid var(--line)}.trust-icon{width:29px;height:29px;flex-basis:29px}.trust-copy strong{font-size:11px}.trust-copy span{font-size:10px}.section-heading{display:block}.section-description{margin-top:10px}.catalog-toolbar{display:block}.catalog-count{display:block;margin:7px 2px 0}.products{grid-template-columns:1fr;gap:10px}.product{min-height:unset;padding:18px}.product h3{font-size:18px}.product p{margin-bottom:18px}.process-grid{grid-template-columns:1fr;gap:17px}.process-step{display:grid;grid-template-columns:34px 1fr;column-gap:12px;padding-top:12px}.step-num{grid-row:span 2}.process-step h3{margin:0 0 5px}.last-cta{align-items:flex-start;flex-direction:column;padding:21px}.footer{align-items:flex-start;flex-direction:column;gap:7px}.drawer{padding:18px;border-radius:23px 23px 16px 16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* AURIX — warm editorial palette */
+:root{
+ color-scheme:light;
+ --bg:#f3f1e9;
+ --surface:#fffefa;
+ --surface2:#e9eee5;
+ --line:rgba(39,57,47,.11);
+ --line2:rgba(39,57,47,.2);
+ --text:#202b25;
+ --muted:#68766d;
+ --soft:#46564c;
+ --danger:#b94c49;
+}
+body{
+ background:
+  radial-gradient(ellipse 62% 32% at 94% 0%,rgba(192,207,181,.52),transparent 72%),
+  radial-gradient(ellipse 45% 34% at 0% 38%,rgba(231,220,197,.55),transparent 72%),
+  var(--bg);
+ color:var(--text);
+}
+.topbar{border-color:var(--line)}
+.brand-mark{
+ border-color:#d3dbcf;
+ background:linear-gradient(145deg,#526a58,#283d32 78%);
+ color:#f7f6ee;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(42,61,48,.14);
+}
+.brand-caption{color:#758278}
+.support-link{color:#53645a}
+.cart-trigger{background:#293d32;color:#f7f6ef;border-color:#293d32}
+.cart-trigger:hover{background:#3b5947}
+.cart-count{background:#d7e1d1;color:#26392e}
+.hero h1 span{
+ background:linear-gradient(100deg,#607b65 0%,#879a7e 65%,#b1b99f 100%);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.eyebrow{color:#607166}
+.eyebrow:before{background:#879b87}
+.hero-copy{color:#66736a}
+.primary-link{
+ background:#344d3c;color:#fffdf6;border:1px solid #344d3c;
+ box-shadow:0 8px 20px rgba(52,77,60,.12);
+}
+.primary-link:hover{background:#45654e;border-color:#45654e}
+.secondary-note{color:#78847a}
+.hero-art{
+ border-color:#d7ded2;
+ background:
+  radial-gradient(circle at 50% 45%,rgba(255,255,255,.72),transparent 32%),
+  linear-gradient(145deg,#dce5d7,#bdcdbb 52%,#e8e5d8);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 25px 70px rgba(62,81,64,.12);
+}
+.hero-art:before{border-color:rgba(49,74,54,.17)}
+.hero-art:after{border-color:rgba(49,74,54,.23)}
+.art-orbit{border-color:rgba(49,74,54,.2);box-shadow:0 0 65px rgba(255,255,255,.25),inset 0 0 55px rgba(255,255,255,.2)}
+.art-core{
+ color:#f7f6ef;border-color:rgba(255,255,255,.58);
+ background:linear-gradient(145deg,#708b71 0%,#405d48 52%,#263c30 100%);
+ box-shadow:0 22px 55px rgba(38,60,48,.22),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.art-caption{color:#465d4c}.art-index{color:#536a58}
+.art-dot{background:#fffdf5;box-shadow:0 0 22px rgba(255,255,255,.8)}
+.art-dot.two{background:#68866c}
+.trust-strip{
+ border-color:#dce1d7;background:rgba(255,255,250,.68);
+ box-shadow:0 12px 35px rgba(55,69,54,.035);
+}
+.trust-item+.trust-item{border-color:var(--line)}
+.trust-icon{border-color:#d5ded2;color:#526a57;background:#f7f8f2}
+.trust-copy strong{color:#33453a}
+.trust-copy span{color:#7b887d}
+.section-description{color:#748077}
+.catalog-count{color:#7b887e}
+.filter{border-color:#d6ddd2;background:rgba(255,255,250,.6);color:#65746a}
+.filter:hover{border-color:#9cad9b;color:#344c3a}
+.filter.active{background:#344d3c;color:#fffdf6;border-color:#344d3c}
+.product{
+ border-color:#dfe3d9;
+ background:linear-gradient(150deg,#fffefa 0%,#f7f7f0 82%);
+ box-shadow:0 8px 25px rgba(51,68,53,.035);
+}
+.product:hover{border-color:#b8c8b5;box-shadow:0 18px 40px rgba(51,68,53,.09)}
+.product:after{border-color:rgba(77,105,78,.08);box-shadow:0 0 0 24px rgba(77,105,78,.025),0 0 0 48px rgba(77,105,78,.016)}
+.product-icon{
+ background:linear-gradient(145deg,#e3eadf,#cddbc9);
+ border-color:#d0ddce;color:#3e5c44;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+.product-index{color:#9aa59a}
+.product-label{color:#788b79}
+.product h3{color:#27372c}
+.product p{color:#738076}
+.price-caption{color:#8a968a}
+.product-price{color:#304b37}
+.add-button{background:#e5ede1;color:#35513b;border-color:#d2dfce}
+.add-button:hover{background:#d6e4d2;border-color:#c1d3bd}
+.add-button.added{background:#344d3c;color:#fffdf6;border-color:#344d3c}
+.add-button.added:hover{background:#45654e}
+.empty-state{border-color:#cbd6c9;color:#718073}
+.process-section{
+ border-color:#dce2d7;
+ background:linear-gradient(145deg,rgba(255,255,250,.88),rgba(232,238,228,.85));
+}
+.process-step{border-color:#d4ded1}
+.step-num{color:#8b9a8a}
+.process-step h3{color:#304438}
+.process-step p{color:#748177}
+.faq-list{border-color:#dce1d8}
+.faq-list details{border-color:#dce1d8}
+.faq-list summary{color:#334438}
+.faq-list summary:after{color:#789079}
+.faq-list details p{color:#748177}
+.last-cta{
+ border-color:#d1ddce;
+ background:linear-gradient(115deg,#dce7d7,#edf0e7 74%);
+}
+.last-cta h2{color:#2c4032}
+.last-cta p{color:#6e7d70}
+.footer{border-color:#dce1d8;color:#89948a}
+.footer strong{color:#405a46}
+.mobile-cart-bar{background:linear-gradient(180deg,rgba(243,241,233,0),rgba(243,241,233,.97) 24%)}
+.mobile-cart-button{
+ background:#344d3c;color:#fffdf6;border-color:#344d3c;
+ box-shadow:0 12px 35px rgba(44,65,49,.2);
+}
+.mobile-cart-button small{color:#d5e0d2}
+.overlay{background:rgba(29,42,33,.48)}
+.drawer{
+ border-color:#d9e0d5;
+ background:linear-gradient(155deg,#fffefa,#f0f2e9 78%);
+ box-shadow:0 30px 100px rgba(34,51,38,.24);
+}
+.drawer-handle{background:#c4d0c1}
+.drawer-header .eyebrow{color:#6e866f}
+.drawer-header h2{color:#26382c}
+.drawer-close{border-color:#d7dfd3;background:#f5f7f0;color:#455b49}
+.drawer-item{border-color:#e0e5dc}
+.drawer-item strong{color:#304438}
+.drawer-item small{color:#7b887d}
+.remove-item{border-color:#d9e0d6;background:#f5f7f1;color:#5d6e60}
+.drawer-empty{color:#7a887c}
+.total-row{border-color:#d8e0d5}
+.total-row span{color:#718074}
+.total-row strong{color:#2f4736}
+.total-note{color:#7b887d}
+.field label{color:#455a49}
+.field input,.field textarea{border-color:#d7dfd4;background:#fffefa;color:#26382d}
+.field input::placeholder,.field textarea::placeholder{color:#9aa49a}
+.field input:focus,.field textarea:focus{border-color:#829b82;box-shadow:0 0 0 3px rgba(111,145,111,.12)}
+.consent{color:#718074}
+.consent input{accent-color:#496b4d}
+.submit-order{background:#344d3c;color:#fffdf6}
+.submit-order:hover{background:#45654e}
+.submit-order:disabled{opacity:.55}
+.form-status{color:#4d654f}
+.form-status.error{color:#b94c49}
+.form-footnote{color:#8a958b}
+.success-icon{border-color:#cbd9c8;background:#e7eee2;color:#3d6445}
+.success-state h3{color:#293d30}
+.success-state p{color:#728074}
+.success-number{border-color:#d3dfd0;color:#405a46}
+@media(prefers-color-scheme:dark){
+ /* Keep AURIX's selected brand palette consistent with the light editorial direction. */
+}
+
 </style>
 </head>
 <body>
