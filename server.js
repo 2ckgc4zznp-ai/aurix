@@ -556,7 +556,7 @@ app.post('/api/store/orders', orderLimiter, async (req, res) => {
   );
 
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
-  await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
 app.post('/api/orders', orderLimiter, (req, res) => {
