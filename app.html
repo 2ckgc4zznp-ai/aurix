@@ -385,9 +385,30 @@ button:active, a.primary-link:active {
   filter: brightness(.96);
 }
 
+
+/* AURIX winter ambience — lightweight, pointer-safe background snowfall. */
+.shell{position:relative;z-index:1}
+.snowfall{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  contain:strict;opacity:.62;
+}
+.snowfall-flake{
+  position:absolute;top:-12vh;left:var(--snow-x);display:block;
+  color:rgba(238,232,255,var(--snow-opacity));font-size:var(--snow-size);
+  line-height:1;text-shadow:0 0 9px rgba(218,204,255,.28);
+  will-change:transform;animation:snowfall-drift var(--snow-duration) linear var(--snow-delay) infinite;
+}
+@keyframes snowfall-drift{
+  0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
+  50%{transform:translate3d(var(--snow-drift),48vh,0) rotate(180deg)}
+  100%{transform:translate3d(calc(var(--snow-drift) * -.45),112vh,0) rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.snowfall{display:none!important}.snowfall-flake{animation:none!important}}
+
 </style>
 </head>
 <body>
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
 <header class="shell topbar">
   <a class="brand" href="#top" aria-label="AURIX — на главную"><span class="brand-mark" aria-hidden="true"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></span><span><span class="brand-name">AURIX</span><span class="brand-caption">WEB STUDIO · DESIGN & DEVELOPMENT</span></span></a>
   <div class="top-actions">
@@ -634,6 +655,25 @@ button:active, a.primary-link:active {
     const user=tg.initDataUnsafe.user,fullName=[user.first_name,user.last_name].filter(Boolean).join(' ').trim();
     if(fullName)$('customerName').value=fullName.slice(0,60);if(user.username)$('contact').value='@'+user.username;
   }
+
+  // Decorative snowfall: CSS-driven so it stays lightweight on mobile.
+  const snowLayer = document.getElementById('snowfall');
+  if (snowLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const flakes = ['❄','❅','❆','·'];
+    for (let i = 0; i < 30; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowfall-flake';
+      flake.textContent = flakes[i % flakes.length];
+      flake.style.setProperty('--snow-x', (Math.random() * 100).toFixed(2) + '%');
+      flake.style.setProperty('--snow-size', (7 + Math.random() * 12).toFixed(1) + 'px');
+      flake.style.setProperty('--snow-duration', (12 + Math.random() * 17).toFixed(1) + 's');
+      flake.style.setProperty('--snow-delay', (-Math.random() * 28).toFixed(1) + 's');
+      flake.style.setProperty('--snow-drift', (Math.random() * 70 - 35).toFixed(1) + 'px');
+      flake.style.setProperty('--snow-opacity', (0.22 + Math.random() * 0.48).toFixed(2));
+      snowLayer.appendChild(flake);
+    }
+  }
+
   renderCart();loadCatalog();
 })();
 </script>
