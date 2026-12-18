@@ -130,15 +130,16 @@ const STATUS_LABELS = {
 
 function mainKeyboard() {
   const keyboard = new InlineKeyboard();
-  if (APP_URL) keyboard.webApp('🛍 Открыть магазин', APP_URL).row();
+  if (APP_URL) keyboard.webApp('🛍 Каталог услуг', APP_URL).row();
   return keyboard
-    .text('💻 Заказать сайт', 'customer:order').text('↗ Услуги и цены', 'customer:prices').row()
-    .text('▣ Портфолио', 'customer:portfolio').text('? Поддержка', 'customer:support');
+    .text('✍️ Оставить заявку', 'customer:order').text('💰 Цены и услуги', 'customer:prices').row()
+    .text('🖼 Портфолио', 'customer:portfolio').text('💬 Связаться', 'customer:support');
 }
 function adminKeyboard() {
   return new InlineKeyboard()
-    .text('Новые заявки', 'admin:list:new').text('Все заявки', 'admin:list:all').row()
-    .text('Статистика', 'admin:stats').text('Инструкция', 'admin:help');
+    .text('🆕 Новые заявки', 'admin:list:new').text('📋 Все заявки', 'admin:list:all').row()
+    .text('📊 Статистика', 'admin:stats').text('⚙️ Помощь', 'admin:help').row()
+    .text('↩️ Главное меню', 'customer:menu');
 }
 function formatOrder(order) {
   return [
@@ -191,7 +192,7 @@ function startOrder(ctx) {
   conversation.set(String(ctx.from.id), { step: 'name', values: {} });
   return ctx.reply(
     'Отлично, давай оформим заявку. Напиши, как к тебе обращаться.\n\nДля отмены отправь /cancel.',
-    { reply_markup: new InlineKeyboard().text('Отменить', 'customer:cancel') }
+    { reply_markup: new InlineKeyboard().text('✖️ Отменить заявку', 'customer:cancel') }
   );
 }
 async function completeChatOrder(ctx, state) {
@@ -228,11 +229,12 @@ async function handleConversation(ctx) {
     state.step = 'service';
     await ctx.reply('Какой сайт тебе нужен?', {
       reply_markup: new InlineKeyboard()
-        .text('Сайт-визитка', 'order:service:Сайт-визитка').row()
-        .text('Сайт для бизнеса', 'order:service:Сайт для бизнеса').row()
-        .text('Интернет-магазин', 'order:service:Интернет-магазин').row()
-        .text('Дизайн или доработка', 'order:service:Дизайн или доработка').row()
-        .text('Другая задача', 'order:service:Другая задача')
+        .text('🌐 Сайт-визитка', 'order:service:Сайт-визитка').row()
+        .text('🏢 Сайт для бизнеса', 'order:service:Сайт для бизнеса').row()
+        .text('🛒 Интернет-магазин', 'order:service:Интернет-магазин').row()
+        .text('🎨 Дизайн или доработка', 'order:service:Дизайн или доработка').row()
+        .text('💡 Другая задача', 'order:service:Другая задача').row()
+        .text('✖️ Отменить', 'customer:cancel')
     });
     return true;
   }
@@ -253,11 +255,12 @@ async function handleConversation(ctx) {
 bot.command('start', async ctx => {
   conversation.delete(String(ctx.from.id));
   await ctx.reply(
-    'AURIX — DIGITAL STUDIO\n\nДелаю сайты для бизнеса и личных проектов. Расскажи, что задумал — выбери, с чего начнём:',
+    'AURIX · DIGITAL STUDIO\n\nПривет! Помогаю запускать сайты для бизнеса и личных проектов. Выберите, что вам сейчас нужно — каталог, консультация или заявка.',
     { reply_markup: mainKeyboard() }
   );
 });
-bot.command('menu', ctx => ctx.reply('Главное меню AURIX:', { reply_markup: mainKeyboard() }));
+bot.command('menu', ctx => ctx.reply('AURIX · Главное меню\\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() }));
+bot.callbackQuery('customer:menu', async ctx => {\n  await ctx.answerCallbackQuery();\n  await ctx.reply('AURIX · Главное меню\\nВыберите, что хотите сделать:', { reply_markup: mainKeyboard() });\n});
 bot.command('order', startOrder);
 bot.command('cancel', async ctx => {
   conversation.delete(String(ctx.from.id));
@@ -335,23 +338,23 @@ bot.callbackQuery('customer:prices', async ctx => {
   await ctx.answerCallbackQuery();
   const s = settings();
   await ctx.reply(
-    `УСЛУГИ И ЦЕНЫ\n\nСайт-визитка — ${s.priceStart}\nСайт для бизнеса — ${s.priceBusiness}\nРасширенный сайт — ${s.pricePremium}\n\nЦены предварительные. Итог согласуем до начала разработки.`,
+    `💰 УСЛУГИ И ЦЕНЫ\n\n🌐 Сайт-визитка — ${s.priceStart}\n🏢 Сайт для бизнеса — ${s.priceBusiness}\n🛒 Расширенный сайт / магазин — ${s.pricePremium}\n\nСтоимость предварительная: точную сумму назову после обсуждения задачи. До начала работы согласуем объём и цену.`,
     { reply_markup: mainKeyboard() }
   );
 });
 bot.callbackQuery('customer:portfolio', async ctx => {
   await ctx.answerCallbackQuery();
-  await ctx.reply('Портфолио сейчас формируется. Напиши нам, и мы покажем актуальные демонстрационные концепции.', { reply_markup: mainKeyboard() });
+  await ctx.reply('🖼 ПОРТФОЛИО\\n\\nСейчас собираю примеры работ в одном месте. Пока можно написать, какой сайт вам нужен — расскажу о подходящем формате и покажу доступные примеры лично.', { reply_markup: new InlineKeyboard().text('💬 Обсудить проект', 'customer:support').row().text('↩️ В главное меню', 'customer:menu') });
 });
 bot.callbackQuery('customer:support', async ctx => {
   await ctx.answerCallbackQuery();
   conversation.set(String(ctx.from.id), { step: 'support', values: {} });
-  await ctx.reply('Напиши вопрос одним сообщением. Я прочитаю сообщение и отвечу здесь. Для отмены — /cancel.');
+  await ctx.reply('💬 Напишите сообщение одним текстом — я прочитаю и отвечу здесь. Чтобы вернуться в меню, отправьте /menu.');
 });
 bot.callbackQuery('customer:cancel', async ctx => {
   await ctx.answerCallbackQuery({ text: 'Заявка отменена' });
   conversation.delete(String(ctx.from.id));
-  await ctx.reply('Оформление отменено.', { reply_markup: mainKeyboard() });
+  await ctx.reply('Заявка отменена. Возвращаю в главное меню:', { reply_markup: mainKeyboard() });
 });
 bot.callbackQuery(/^order:service:(.+)$/, async ctx => {
   await ctx.answerCallbackQuery();
