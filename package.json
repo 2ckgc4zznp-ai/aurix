@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "prestart": "node --check server.js",
     "dev": "node --watch server.js",
     "check": "node --check server.js"
   },

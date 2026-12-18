@@ -65,8 +65,51 @@ const DEFAULT_SETTINGS = {
   priceStart: 'от 500 ₽',
   priceBusiness: 'от 2 500 ₽',
   pricePremium: 'от 5 000 ₽',
-  telegramContact: '@aurix_support'
+  telegramContact: '@aurix_support',
+  storePriceLanding: '500',
+  storePriceBusiness: '2500',
+  storePricePremium: '5000',
+  storePriceDesign: '0'
 };
+
+const STORE_PRODUCTS = [
+  {
+    id: 'landing',
+    category: 'Сайты',
+    name: 'Сайт-визитка',
+    description: 'Компактный сайт для специалиста, проекта или личного бренда.',
+    priceKey: 'storePriceLanding',
+    icon: '↗',
+    label: 'Быстрый старт'
+  },
+  {
+    id: 'business',
+    category: 'Сайты',
+    name: 'Сайт для бизнеса',
+    description: 'Структурированный сайт компании с услугами и контактами.',
+    priceKey: 'storePriceBusiness',
+    icon: '▦',
+    label: 'Для бизнеса'
+  },
+  {
+    id: 'premium',
+    category: 'Сайты',
+    name: 'Расширенный сайт / магазин',
+    description: 'Больше страниц и функций под задачу проекта.',
+    priceKey: 'storePricePremium',
+    icon: '◇',
+    label: 'Расширенный'
+  },
+  {
+    id: 'design',
+    category: 'Дизайн',
+    name: 'Дизайн и доработка',
+    description: 'Обновление внешнего вида, структуры или отдельных блоков.',
+    priceKey: 'storePriceDesign',
+    icon: '✳',
+    label: 'По задаче'
+  }
+];
 const putSetting = db.prepare(`
   INSERT INTO settings(key,value) VALUES(?,?)
   ON CONFLICT(key) DO NOTHING
@@ -118,6 +161,23 @@ function orderAdminKeyboard(id, status) {
 }
 function settings() {
   return Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x => [x.key, x.value]));
+}
+function storeCatalog() {
+  const values = settings();
+  return STORE_PRODUCTS.map(product => {
+    const rawPrice = Number(values[product.priceKey]);
+    const price = Number.isSafeInteger(rawPrice) && rawPrice >= 0 && rawPrice <= 1000000 ? rawPrice : 0;
+    return {
+      id: product.id,
+      category: product.category,
+      name: product.name,
+      description: product.description,
+      icon: product.icon,
+      label: product.label,
+      price,
+      priceLabel: price > 0 ? 'от ' + price.toLocaleString('ru-RU') + ' ₽' : 'по запросу'
+    };
+  });
 }
 async function notifyAdmin(text, replyMarkup) {
   if (!ADMIN_ID) return;
@@ -218,6 +278,30 @@ bot.command('support', async ctx => {
 bot.command('admin', async ctx => {
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
   await ctx.reply('Панель управления AURIX', { reply_markup: adminKeyboard() });
+});
+bot.command('setstoreprice', async ctx => {
+  if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
+  const parts = ctx.message.text.trim().split(/\\s+/);
+  const keyMap = {
+    landing: 'storePriceLanding',
+    business: 'storePriceBusiness',
+    premium: 'storePricePremium',
+    design: 'storePriceDesign'
+  };
+  const key = keyMap[parts[1]];
+  const amount = Number(parts[2]);
+  if (!key || !Number.isSafeInteger(amount) || amount < 0 || amount > 1000000) {
+    return ctx.reply('Формат:\\n/setstoreprice landing 500\\n/setstoreprice business 2500\\n/setstoreprice premium 5000\\n/setstoreprice design 0 (цена по запросу)');
+  }
+  db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+    .run(key, String(amount));
+  await ctx.reply(amount === 0 ? 'Цена установлена: по запросу.' : 'Цена обновлена: от ' + amount.toLocaleString('ru-RU') + ' ₽');
+});
+bot.command('shop', async ctx => {
+  if (!APP_URL) return ctx.reply('Магазин пока не настроен. Сообщи администратору.');
+  await ctx.reply('Магазин AURIX — выбери услуги и отправь заказ:', {
+    reply_markup: new InlineKeyboard().webApp('Открыть магазин', APP_URL)
+  });
 });
 bot.command('setprice', async ctx => {
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
@@ -352,7 +436,7 @@ app.use(helmet({
   }
 }));
 app.use(express.json({ limit: '20kb' }));
-app.use(express.static(path.join(__dirname, 'web'), { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+// Serve only the explicit Mini App route; never expose the project root or the SQLite data directory.
 
 const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
 function verifyTelegramInitData(initData) {
@@ -381,7 +465,8 @@ function verifyTelegramInitData(initData) {
     return null;
   }
 }
-app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'web', 'app.html')));
+app.get('/', (req, res) => res.redirect(302, '/app'));
+app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'app.html')));
 app.get('/health', (req, res) => res.json({ ok: true, service: 'AURIX' }));
 app.get('/api/public-config', (req, res) => {
   const s = settings();
@@ -391,6 +476,76 @@ app.get('/api/public-config', (req, res) => {
     priceBusiness: s.priceBusiness,
     pricePremium: s.pricePremium
   });
+});
+app.get('/api/store/catalog', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ items: storeCatalog() });
+});
+app.post('/api/store/orders', orderLimiter, (req, res) => {
+  const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
+  if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
+
+  const clean = value => String(value ?? '').trim();
+  const customerName = clean(req.body?.customerName);
+  const contact = clean(req.body?.contact);
+  const comment = clean(req.body?.comment);
+  const requestedItems = req.body?.items;
+
+  if (customerName.length < 2 || customerName.length > 60 ||
+      contact.length < 3 || contact.length > 100 ||
+      comment.length > 600 ||
+      !Array.isArray(requestedItems) || requestedItems.length < 1 || requestedItems.length > STORE_PRODUCTS.length) {
+    return res.status(400).json({ error: 'Проверь имя, контакт и состав заказа.' });
+  }
+
+  const products = new Map(storeCatalog().map(item => [item.id, item]));
+  const selected = [];
+  const seen = new Set();
+  for (const entry of requestedItems) {
+    const id = clean(entry?.id);
+    const product = products.get(id);
+    if (!product || seen.has(id)) {
+      return res.status(400).json({ error: 'В корзине есть неизвестная или повторяющаяся позиция. Обнови каталог.' });
+    }
+    seen.add(id);
+    selected.push(product);
+  }
+
+  const total = selected.reduce((sum, item) => sum + item.price, 0);
+  if (!Number.isSafeInteger(total) || total > 4000000) {
+    return res.status(400).json({ error: 'Слишком большая сумма заказа.' });
+  }
+
+  const itemLines = selected.map(item =>
+    '- ' + item.name + ': ' + (item.price > 0 ? 'от ' + item.price.toLocaleString('ru-RU') + ' ₽' : 'цена по запросу')
+  );
+  const details = [
+    'Заказ из магазина AURIX',
+    'Позиции:',
+    ...itemLines,
+    'Контакт для связи: ' + contact,
+    comment ? 'Комментарий: ' + comment : ''
+  ].filter(Boolean).join('\\n');
+  const budget = total > 0
+    ? 'Предварительно от ' + total.toLocaleString('ru-RU') + ' ₽'
+    : 'Стоимость уточняется';
+
+  const result = db.prepare(`
+    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
+    VALUES(?,?,?,?,?,?,?)
+  `).run(
+    String(user.id),
+    String(user.username || '').slice(0, 64),
+    customerName,
+    'Заказ из магазина AURIX',
+    budget,
+    details,
+    'mini_app_store'
+  );
+
+  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
+  notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
 app.post('/api/orders', orderLimiter, (req, res) => {
   const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
@@ -421,6 +576,20 @@ const port = Number(process.env.PORT || 3000);
 const server = app.listen(port, async () => {
   console.log(`AURIX web server запущен на порту ${port}`);
   try {
+    if (APP_URL) {
+      try {
+        await bot.api.setChatMenuButton({
+          menu_button: {
+            type: 'web_app',
+            text: 'Магазин',
+            web_app: { url: APP_URL }
+          }
+        });
+        console.log('Кнопка магазина настроена в меню Telegram');
+      } catch (error) {
+        console.error('Не удалось настроить кнопку Mini App:', error.message);
+      }
+    }
     await bot.start();
     console.log('AURIX Telegram bot запущен (long polling)');
   } catch (error) {

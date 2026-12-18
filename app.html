@@ -1,78 +1,332 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090a0d"><meta name="description" content="AURIX Digital Studio — сайты и цифровые решения.">
-<title>AURIX — Digital Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="description" content="Магазин услуг AURIX — сайты, разработка и дизайн прямо в Telegram.">
+<title>AURIX — Магазин</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#090a0d;--panel:#13161c;--line:#ffffff18;--white:#f7f8fa;--muted:#9da4af;--silver:#c4cbd5}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Arial,sans-serif;padding-bottom:calc(25px + env(safe-area-inset-bottom))}
-.wrap{max-width:640px;margin:auto;padding:22px 18px}.top{display:flex;align-items:center;justify-content:space-between}.logo{font-size:27px;font-weight:850;letter-spacing:3px}.sub{color:var(--muted);font-size:10px;letter-spacing:3px}.badge{border:1px solid #ffffff24;padding:6px 10px;border-radius:30px;font-size:10px;color:#d1d6de;letter-spacing:1px}
-.hero{padding:48px 0 34px}.eyebrow{color:#b8c0cb;font-size:10px;letter-spacing:2.4px;text-transform:uppercase}.hero h1{font-size:clamp(43px,12vw,62px);line-height:.98;letter-spacing:-2.8px;margin:12px 0}.hero h1 span{color:#aab2bd}.hero p{color:var(--muted);max-width:460px;font-size:15px}
-.panel{background:linear-gradient(145deg,#171b23,#101319);border:1px solid var(--line);border-radius:19px;padding:20px;margin:13px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:1px solid var(--line);background:#ffffff07;border-radius:14px;padding:16px;min-height:105px}.tile b{display:block;margin:8px 0 2px}.tile span{color:var(--muted);font-size:12px}.tile i{font-style:normal;font-size:22px;color:var(--silver)}h2{font-size:19px;margin:0 0 15px;letter-spacing:-.3px}
-.price{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.price:first-of-type{border-top:0}.price strong{white-space:nowrap;color:#f1f3f6}
-.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#b7bec8}.field input,.field select,.field textarea{width:100%;border:1px solid #ffffff24;border-radius:11px;background:#090d13;color:#fff;padding:13px;font:inherit}.field textarea{min-height:95px;resize:vertical}.btn{width:100%;border:0;border-radius:12px;padding:15px;background:#f1f3f6;color:#090a0d;font-weight:800;font-size:14px;cursor:pointer}.btn:disabled{opacity:.5}.muted{color:var(--muted);font-size:12px}.status{min-height:20px;color:#c4cbd5;font-size:13px;margin-top:10px}.foot{text-align:center;color:#747c88;font-size:11px;padding:22px 0}.tile,.panel{animation:fade .45s ease both}.tile:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}.tile:nth-child(4){animation-delay:.12s}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(min-width:600px){.hero{padding-top:62px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+:root{color-scheme:dark;--bg:#090a0d;--panel:#13161c;--panel2:#191e26;--line:#ffffff18;--white:#f7f8fa;--muted:#9da4af;--silver:#c4cbd5;--accent:#eef1f5;--danger:#ff7777}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#252b35 0%,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Arial,sans-serif;padding:0 0 calc(110px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:auto;padding:17px 17px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff36;border-radius:13px;font-size:21px;font-weight:900;letter-spacing:-2px;background:linear-gradient(145deg,#272d37,#0f1218)}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;line-height:1.05}
+.sub{color:var(--muted);font-size:9px;letter-spacing:2.6px;margin-top:3px}
+.cart-top{border:1px solid #ffffff2a;background:#ffffff0a;color:var(--white);border-radius:13px;padding:10px 13px;font-size:13px;font-weight:750}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;border-radius:50px;background:#eef1f5;color:#101319;font-size:11px}
+.hero{padding:42px 2px 26px}
+.kicker{font-size:10px;text-transform:uppercase;letter-spacing:2.6px;color:var(--silver)}
+h1{font-size:clamp(39px,10vw,61px);letter-spacing:-2.7px;line-height:.98;margin:13px 0 15px}
+h1 span{color:#aab2bd}
+.lead{max-width:525px;color:var(--muted);font-size:14px;margin:0}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:19px}
+.chip{border:1px solid var(--line);border-radius:99px;color:#c7cdd6;padding:6px 10px;font-size:10px;letter-spacing:.5px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:20px 2px 13px}
+h2{font-size:19px;letter-spacing:-.4px;margin:0}
+.section-note{font-size:11px;color:var(--muted)}
+.filters{display:flex;gap:8px;overflow:auto;padding:1px 0 13px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{white-space:nowrap;border:1px solid var(--line);border-radius:99px;background:#ffffff06;color:#b9c1cb;padding:8px 13px;font-size:12px}
+.filter.active{background:#edf0f4;color:#101319;border-color:#edf0f4;font-weight:800}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product{position:relative;display:flex;flex-direction:column;min-height:236px;padding:15px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(155deg,#1a1f28,#101319);overflow:hidden}
+.product:before{content:"";position:absolute;width:135px;height:135px;border-radius:50%;right:-70px;top:-75px;background:#ffffff08;pointer-events:none}
+.product-icon{width:44px;height:44px;border:1px solid #ffffff22;border-radius:13px;display:grid;place-items:center;font-size:22px;color:#e5e9ef;background:#ffffff08}
+.product-label{margin:14px 0 5px;color:#aab3bf;text-transform:uppercase;font-size:9px;letter-spacing:1.6px}
+.product h3{margin:0;font-size:15px;line-height:1.25}
+.product p{margin:8px 0 14px;color:var(--muted);font-size:11px;line-height:1.45;flex:1}
+.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.product-price{font-size:13px;font-weight:850;white-space:nowrap}
+.add{border:1px solid #e8ebf0;background:#e8ebf0;color:#101319;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:850}
+.add.added{background:#ffffff0d;color:#eef1f5;border-color:#ffffff30}
+.empty{grid-column:1/-1;color:var(--muted);border:1px dashed #ffffff22;border-radius:14px;padding:25px;text-align:center}
+.info{margin-top:17px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#ffffff05;color:var(--muted);font-size:11px}
+.info b{display:block;color:#e8ebf0;font-size:12px;margin-bottom:4px}
+.cart-panel{margin-top:27px;border:1px solid #ffffff2a;background:linear-gradient(150deg,#1b2029,#11151b);border-radius:19px;padding:17px}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.close-cart{border:0;background:none;color:var(--muted);font-size:12px;padding:6px}
+.cart-items{display:grid;gap:8px}
+.cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cart-item:last-child{border-bottom:0}
+.cart-item b{display:block;font-size:13px}
+.cart-item span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.remove{border:1px solid #ffffff25;background:#ffffff08;color:#d4d9e0;border-radius:9px;padding:7px 10px;font-size:11px}
+.total-row{display:flex;justify-content:space-between;gap:10px;padding:15px 0;border-top:1px solid var(--line);margin-top:5px}
+.total-row span{color:var(--muted);font-size:12px}
+.total-row strong{font-size:17px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:11px;color:#bbc3ce}
+.field input,.field textarea{width:100%;border:1px solid #ffffff24;border-radius:11px;background:#090d13;color:#fff;padding:12px;font:inherit;font-size:14px;outline:none}
+.field input:focus,.field textarea:focus{border-color:#aab5c4}
+.field textarea{min-height:76px;resize:vertical}
+.primary{width:100%;border:0;border-radius:12px;padding:14px;background:#eef1f5;color:#101319;font-size:13px;font-weight:900}
+.primary:disabled{opacity:.55;cursor:wait}
+.status{min-height:22px;margin-top:10px;font-size:12px;color:#cbd2dc}
+.legal{margin:10px 0 0;color:#89929f;font-size:10px;line-height:1.45}
+.sticky{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#090a0d 22%);display:none}
+.sticky-inner{max-width:720px;margin:auto}
+.sticky button{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid #ffffff25;border-radius:15px;background:#edf0f4;color:#11151b;padding:14px 16px;font-weight:900}
+.sticky small{display:block;font-size:10px;font-weight:650;opacity:.65}
+.foot{text-align:center;color:#6f7885;font-size:9px;letter-spacing:2px;padding:27px 0 5px}
+[hidden]{display:none!important}
+@media(min-width:620px){.wrap{padding-top:24px}.hero{padding-top:58px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product{min-height:220px}}
+@media(max-width:365px){.products{grid-template-columns:1fr}.product{min-height:205px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><div class="wrap">
-<header class="top"><div><div class="logo">AURIX</div><div class="sub">DIGITAL STUDIO</div></div><span class="badge">BLACK / WHITE / SILVER</span></header>
-<section class="hero"><div class="eyebrow">Digital solutions · Made with purpose</div><h1>Идеи становятся<br><span>цифровыми.</span></h1><p>Создаём современные сайты и цифровые решения для бизнеса, проектов и личных брендов. Продумываем дизайн, структуру и детали.</p></section>
-<section class="panel"><h2>Что мы делаем</h2><div class="grid">
-<div class="tile"><i>⌘</i><b>Создание сайтов</b><span>Лендинги и сайты бизнеса</span></div>
-<div class="tile"><i>◇</i><b>Дизайн</b><span>Стиль и интерфейсы</span></div>
-<div class="tile"><i>↗</i><b>Доработка</b><span>Улучшение сайтов</span></div>
-<div class="tile"><i>◎</i><b>Поддержка</b><span>Помощь и развитие</span></div>
-</div></section>
-<section class="panel"><h2>Услуги и цены</h2>
-<div class="price"><span>Сайт-визитка</span><strong id="priceStart">от 500 ₽</strong></div>
-<div class="price"><span>Сайт для бизнеса</span><strong id="priceBusiness">от 2 500 ₽</strong></div>
-<div class="price"><span>Расширенный сайт</span><strong id="pricePremium">от 5 000 ₽</strong></div>
-<p class="muted">Стоимость зависит от задачи и объёма работ. Итог согласуем до начала разработки.</p></section>
-<section class="panel" id="order"><h2>Расскажи о своём проекте</h2><form id="orderForm">
-<div class="field"><label for="name">Как к тебе обращаться *</label><input id="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Имя"></div>
-<div class="field"><label for="service">Какая услуга нужна? *</label><select id="service"><option>Сайт-визитка</option><option>Сайт для бизнеса</option><option>Расширенный сайт</option><option>Интернет-магазин</option><option>Дизайн / доработка</option><option>Консультация</option></select></div>
-<div class="field"><label for="budget">Примерный бюджет</label><select id="budget"><option>До 1 000 ₽</option><option>1 000–2 500 ₽</option><option>2 500–5 000 ₽</option><option>Обсудим</option></select></div>
-<div class="field"><label for="details">Расскажи о проекте</label><textarea id="details" maxlength="1000" placeholder="Что нужно сделать? Какие функции важны?"></textarea></div>
-<button class="btn" type="submit">Отправить заявку ↗</button>
-<div class="status" id="status" role="status" aria-live="polite"></div>
-<p class="muted">Отправляя заявку, ты разрешаешь AURIX использовать указанные данные для связи по этому обращению.</p>
-</form></section>
-<div class="foot">AURIX DIGITAL STUDIO<br>CREATE. DEVELOP. LAUNCH.</div>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark">A.</div><div><div class="logo">AURIX</div><div class="sub">DIGITAL STUDIO</div></div></div>
+    <button class="cart-top" id="topCart" type="button">Корзина <span class="count" id="cartCount">0</span></button>
+  </header>
+  <section class="hero">
+    <div class="kicker">AURIX / Digital services</div>
+    <h1>Твой проект.<br><span>Наш следующий шаг.</span></h1>
+    <p class="lead">Выбери нужные услуги, собери заказ и отправь заявку команде AURIX — прямо в Telegram.</p>
+    <div class="hero-meta"><span class="chip">Дизайн и разработка</span><span class="chip">Заказ в пару касаний</span><span class="chip">Поддержка в Telegram</span></div>
+  </section>
+  <div class="section-head"><div><div class="kicker">Каталог</div><h2>Выбери услугу</h2></div><div class="section-note" id="catalogCount">Загрузка…</div></div>
+  <nav class="filters" aria-label="Категории услуг">
+    <button class="filter active" type="button" data-category="Все">Все</button>
+    <button class="filter" type="button" data-category="Сайты">Сайты</button>
+    <button class="filter" type="button" data-category="Дизайн">Дизайн</button>
+  </nav>
+  <main class="products" id="products" aria-live="polite"><div class="empty">Загружаем каталог AURIX…</div></main>
+  <section class="info"><b>Как работает заказ</b>Вы отправляете заявку, команда уточняет задачу и согласует окончательную стоимость. Оформление заявки не означает оплату.</section>
+  <section class="cart-panel" id="cartPanel" hidden>
+    <div class="cart-head"><div><div class="kicker">Твой выбор</div><h2>Корзина</h2></div><button class="close-cart" id="closeCart" type="button">Свернуть ×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="total-row"><span>Предварительная сумма</span><strong id="cartTotal">0 ₽</strong></div>
+    <form id="checkoutForm">
+      <div class="field"><label for="customerName">Имя *</label><input id="customerName" name="customerName" required minlength="2" maxlength="60" autocomplete="name" placeholder="Как к тебе обращаться"></div>
+      <div class="field"><label for="contact">Контакт для связи *</label><input id="contact" name="contact" required minlength="3" maxlength="100" placeholder="@username или номер телефона"></div>
+      <div class="field"><label for="comment">Комментарий к заказу</label><textarea id="comment" name="comment" maxlength="600" placeholder="Опиши задачу или важные детали"></textarea></div>
+      <button class="primary" id="submitOrder" type="submit">Отправить заявку ↗</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <p class="legal">Данные используются только для обработки заказа и связи по нему. Оплата в Mini App пока не принимается: после отправки команда свяжется с тобой и подтвердит стоимость.</p>
+    </form>
+  </section>
+  <footer class="foot">AURIX DIGITAL STUDIO · CREATE / DEVELOP / LAUNCH</footer>
 </div>
+<div class="sticky" id="stickyCart"><div class="sticky-inner"><button id="openCart" type="button"><span><small id="stickyCount">0 услуг выбрано</small>Перейти к заказу</span><span id="stickyTotal">0 ₽　↗</span></button></div></div>
 <script>
 'use strict';
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#090a0d');tg.setBackgroundColor('#090a0d')}catch(e){}}
-fetch('/api/public-config').then(r=>r.ok?r.json():null).then(cfg=>{
- if(!cfg)return;
- for(const key of ['priceStart','priceBusiness','pricePremium']){
-  const node=document.getElementById(key);if(node&&cfg[key])node.textContent=cfg[key];
- }
-}).catch(()=>{});
-document.getElementById('orderForm').addEventListener('submit',async event=>{
- event.preventDefault();
- const form=event.currentTarget,status=document.getElementById('status'),button=form.querySelector('button');
- if(!form.reportValidity())return;
- button.disabled=true;status.textContent='Отправляем заявку…';
- try{
-  if(!tg?.initData)throw new Error('Открой Mini App через Telegram, чтобы отправить заявку.');
-  const response=await fetch('/api/orders',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},
-   body:JSON.stringify({
-    name:document.getElementById('name').value,
-    service:document.getElementById('service').value,
-    budget:document.getElementById('budget').value,
-    details:document.getElementById('details').value
-   })
+(function(){
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor('#090a0d'); tg.setBackgroundColor('#090a0d'); } catch (_) {}
+  }
+  const state = { items: [], cart: new Set(), category: 'Все' };
+  const byId = id => document.getElementById(id);
+  const rub = amount => Number(amount || 0).toLocaleString('ru-RU') + ' ₽';
+  const productsNode = byId('products');
+  const catalogCount = byId('catalogCount');
+  const cartPanel = byId('cartPanel');
+  const statusNode = byId('status');
+
+  function selectedItems(){
+    return state.items.filter(item => state.cart.has(item.id));
+  }
+  function total(){
+    return selectedItems().reduce((sum,item) => sum + item.price, 0);
+  }
+  function showMessage(message, isError){
+    statusNode.textContent = message;
+    statusNode.style.color = isError ? '#ff9c9c' : '#cbd2dc';
+  }
+  function updateCart(){
+    const items = selectedItems();
+    const count = items.length;
+    const totalPrice = total();
+    byId('cartCount').textContent = String(count);
+    byId('stickyCount').textContent = count + (count === 1 ? ' услуга выбрана' : ' услуг выбрано');
+    byId('stickyTotal').textContent = totalPrice ? 'от ' + rub(totalPrice) + '　↗' : 'Уточнить цену　↗';
+    byId('cartTotal').textContent = totalPrice ? 'от ' + rub(totalPrice) : 'Уточняется';
+    byId('stickyCart').style.display = count ? 'block' : 'none';
+
+    const list = byId('cartItems');
+    list.replaceChildren();
+    if (!count) {
+      const empty = document.createElement('p');
+      empty.className = 'section-note';
+      empty.textContent = 'Корзина пока пуста.';
+      list.appendChild(empty);
+    }
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const info = document.createElement('div');
+      const name = document.createElement('b');
+      name.textContent = item.name;
+      const price = document.createElement('span');
+      price.textContent = item.priceLabel;
+      info.append(name,price);
+      const remove = document.createElement('button');
+      remove.className = 'remove';
+      remove.type = 'button';
+      remove.textContent = 'Убрать';
+      remove.addEventListener('click',function(){
+        state.cart.delete(item.id);
+        renderProducts();
+        updateCart();
+      });
+      row.append(info,remove);
+      list.appendChild(row);
+    });
+  }
+  function renderProducts(){
+    productsNode.replaceChildren();
+    const items = state.items.filter(item => state.category === 'Все' || item.category === state.category);
+    catalogCount.textContent = items.length + ' позиции';
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'В этой категории пока нет услуг.';
+      productsNode.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'product';
+      const icon = document.createElement('div');
+      icon.className = 'product-icon';
+      icon.textContent = item.icon || '◇';
+      const label = document.createElement('div');
+      label.className = 'product-label';
+      label.textContent = item.label || item.category;
+      const title = document.createElement('h3');
+      title.textContent = item.name;
+      const description = document.createElement('p');
+      description.textContent = item.description;
+      const bottom = document.createElement('div');
+      bottom.className = 'product-bottom';
+      const price = document.createElement('div');
+      price.className = 'product-price';
+      price.textContent = item.priceLabel || (item.price ? 'от ' + rub(item.price) : 'по запросу');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'add' + (state.cart.has(item.id) ? ' added' : '');
+      button.textContent = state.cart.has(item.id) ? 'Добавлено ✓' : 'Добавить +';
+      button.setAttribute('aria-pressed',state.cart.has(item.id) ? 'true' : 'false');
+      button.addEventListener('click',function(){
+        if (state.cart.has(item.id)) state.cart.delete(item.id);
+        else state.cart.add(item.id);
+        renderProducts();
+        updateCart();
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      });
+      bottom.append(price,button);
+      card.append(icon,label,title,description,bottom);
+      productsNode.appendChild(card);
+    });
+  }
+  function setCartOpen(open){
+    cartPanel.hidden = !open;
+    if (open) {
+      cartPanel.scrollIntoView({behavior:'smooth',block:'start'});
+      byId('customerName').focus({preventScroll:true});
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(function(){setCartOpen(false);});
+      }
+    } else if (tg && tg.BackButton) {
+      tg.BackButton.hide();
+      tg.BackButton.offClick(function(){});
+    }
+  }
+  document.querySelectorAll('.filter').forEach(button => {
+    button.addEventListener('click',function(){
+      state.category = button.dataset.category || 'Все';
+      document.querySelectorAll('.filter').forEach(node => node.classList.toggle('active',node === button));
+      renderProducts();
+    });
   });
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку.');
-  status.textContent=`Заявка №${result.id} принята. Команда AURIX свяжется с тобой.`;
-  form.reset();
-  tg.HapticFeedback?.notificationOccurred('success');
- }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
-});
-</script></body></html>
+  byId('topCart').addEventListener('click',function(){setCartOpen(true);});
+  byId('openCart').addEventListener('click',function(){setCartOpen(true);});
+  byId('closeCart').addEventListener('click',function(){setCartOpen(false);});
+  byId('checkoutForm').addEventListener('submit',async function(event){
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = byId('submitOrder');
+    if (!form.reportValidity()) return;
+    if (!tg || !tg.initData) {
+      showMessage('Открой Mini App через Telegram, чтобы отправить заказ.',true);
+      return;
+    }
+    const items = selectedItems();
+    if (!items.length) {
+      showMessage('Добавь хотя бы одну услугу в корзину.',true);
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Отправляем…';
+    showMessage('Передаём заявку команде AURIX…',false);
+    try {
+      const response = await fetch('/api/store/orders',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},
+        body:JSON.stringify({
+          customerName:byId('customerName').value,
+          contact:byId('contact').value,
+          comment:byId('comment').value,
+          items:items.map(item => ({id:item.id}))
+        })
+      });
+      const result = await response.json().catch(function(){return {};});
+      if (!response.ok) throw new Error(result.error || 'Не удалось отправить заказ.');
+      state.cart.clear();
+      renderProducts();
+      updateCart();
+      form.reset();
+      showMessage('Заявка №' + result.id + ' отправлена. Это ещё не оплата — команда свяжется с тобой.',false);
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } catch (error) {
+      showMessage(error.message || 'Ошибка соединения. Попробуй ещё раз.',true);
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Отправить заявку ↗';
+    }
+  });
+
+  async function loadCatalog(){
+    try {
+      const response = await fetch('/api/store/catalog',{headers:{'Accept':'application/json'},cache:'no-store'});
+      if (!response.ok) throw new Error('Не удалось загрузить каталог.');
+      const data = await response.json();
+      if (!data || !Array.isArray(data.items)) throw new Error('Каталог вернул неверный формат.');
+      state.items = data.items;
+      renderProducts();
+      updateCart();
+    } catch (error) {
+      productsNode.replaceChildren();
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Каталог временно недоступен. Перезапусти приложение чуть позже.';
+      productsNode.appendChild(empty);
+      catalogCount.textContent = 'Нет связи';
+    }
+  }
+
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    const user = tg.initDataUnsafe.user;
+    const fullName = [user.first_name,user.last_name].filter(Boolean).join(' ').trim();
+    if (fullName) byId('customerName').value = fullName.slice(0,60);
+    if (user.username) byId('contact').value = '@' + user.username;
+  }
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
