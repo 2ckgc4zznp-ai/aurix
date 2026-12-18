@@ -236,13 +236,6 @@ h2{font-size:19px;letter-spacing:-.4px;margin:0}
     if (open) {
       cartPanel.scrollIntoView({behavior:'smooth',block:'start'});
       byId('customerName').focus({preventScroll:true});
-      if (tg && tg.BackButton) {
-        tg.BackButton.show();
-        tg.BackButton.onClick(function(){setCartOpen(false);});
-      }
-    } else if (tg && tg.BackButton) {
-      tg.BackButton.hide();
-      tg.BackButton.offClick(function(){});
     }
   }
   document.querySelectorAll('.filter').forEach(button => {

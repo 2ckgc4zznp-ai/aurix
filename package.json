@@ -1,14 +1,14 @@
 {
   "name": "aurix-telegram-platform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "AURIX Digital Studio Telegram bot and Mini App",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "prestart": "node --check server.js",
+    "prestart": "node --check server.js && node scripts/check-html.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node scripts/check-html.js"
   },
   "engines": {
     "node": ">=20"
