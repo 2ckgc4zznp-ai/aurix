@@ -462,12 +462,14 @@ button:active, a.primary-link:active {
 .language-toggle{border:1px solid var(--line2);border-radius:10px;background:transparent;color:#cdb8f3;padding:8px 10px;font-size:10px;font-weight:800}
 @media(max-width:600px){.platform-grid,.estimator{grid-template-columns:1fr}.estimate-result{grid-column:auto}}
 
+ .main-nav{display:flex;align-items:center;gap:22px;margin-left:auto;margin-right:20px}.main-nav a{color:#b6a8cd;text-decoration:none;font-size:11px;font-weight:700;transition:color .18s ease}.main-nav a:hover{color:#e5d8ff}@media(max-width:760px){.main-nav{display:none}}
 </style>
 </head>
 <body>
 <div class="snowfall" id="snowfall" aria-hidden="true"></div>
 <header class="shell topbar">
   <a class="brand" href="#top" aria-label="AURIX — на главную"><span class="brand-mark" aria-hidden="true"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></span><span><span class="brand-name">AURIX</span><span class="brand-caption">WEB STUDIO · DESIGN & DEVELOPMENT</span></span></a>
+  <nav class="main-nav" aria-label="Основная навигация"><a href="#catalog">Услуги</a><a href="#portfolio">Портфолио</a><a href="#estimator">Расчёт</a><a href="#account">Кабинет</a></nav>
   <div class="top-actions">
     <button class="support-link" id="supportButton" type="button" aria-label="Открыть чат с AURIX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 11h8M8 14.5h5"/></svg><span>Связаться</span></button>
     <button class="cart-trigger" id="topCart" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Корзина <span class="cart-count" id="cartCount">0</span></button>
