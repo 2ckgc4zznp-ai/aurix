@@ -427,6 +427,8 @@ bot.on('message:text', async ctx => {
 bot.catch(error => console.error('Ошибка Telegram-бота:', error));
 
 app.disable('x-powered-by');
+// Railway terminates TLS and forwards the original client address through one trusted proxy.
+app.set('trust proxy', 1);
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -441,19 +443,43 @@ app.use(helmet({
     }
   }
 }));
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({ limit: '10kb', strict: true, type: 'application/json' }));
 // Serve only the explicit Mini App route; never expose the project root or the SQLite data directory.
 
-const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
+const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Слишком много заявок. Попробуй позже.' } });
+const userOrderLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: req => String(req.telegramUser?.id || req.ip),
+  message: { error: 'Слишком много заявок с этого аккаунта. Попробуй позже.' }
+});
+function requireTelegramUser(req, res, next) {
+  const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
+  if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
+  req.telegramUser = user;
+  next();
+}
 function verifyTelegramInitData(initData) {
-  if (!initData) return null;
-  const params = new URLSearchParams(initData);
+  if (typeof initData !== 'string' || initData.length === 0 || initData.length > 8192) return null;
+  let params;
+  try {
+    params = new URLSearchParams(initData);
+  } catch {
+    return null;
+  }
+  // Telegram signs a unique set of fields. Reject duplicates to avoid ambiguous parsing.
+  const entries = [...params.entries()];
+  if (new Set(entries.map(([key]) => key)).size !== entries.length) return null;
   const hash = params.get('hash');
   if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
   params.delete('hash');
-  const authDate = Number(params.get('auth_date'));
+  const authDateRaw = params.get('auth_date');
+  if (!authDateRaw || !/^\d+$/.test(authDateRaw)) return null;
+  const authDate = Number(authDateRaw);
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isInteger(authDate) || authDate > now + 60 || now - authDate > 600) return null;
+  if (!Number.isSafeInteger(authDate) || authDate > now + 30 || now - authDate > 300) return null;
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => `${key}=${value}`)
@@ -465,7 +491,7 @@ function verifyTelegramInitData(initData) {
   if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) return null;
   try {
     const user = JSON.parse(params.get('user') || '{}');
-    if (!user.id) return null;
+    if (!user || !Number.isSafeInteger(user.id) || user.id <= 0) return null;
     return user;
   } catch {
     return null;
@@ -582,6 +608,19 @@ app.post('/api/orders', orderLimiter, (req, res) => {
       .catch(error => console.error('Не удалось уведомить админа:', error.message));
   }
   res.status(201).json({ ok: true, id: result.lastInsertRowid });
+});
+
+// Return predictable API errors without leaking stack traces or internal paths.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+    return res.status(413).json({ error: 'Слишком большой запрос.' });
+  }
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ error: 'Некорректный формат запроса.' });
+  }
+  console.error('Ошибка HTTP:', err?.message || 'unknown error');
+  res.status(500).json({ error: 'Внутренняя ошибка сервера.' });
 });
 
 const port = Number(process.env.PORT || 3000);
