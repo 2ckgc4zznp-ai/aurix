@@ -30,11 +30,11 @@ if (!orderJoin || orderJoin[1] !== '\\n') {
   throw new Error('Store order details must use real newline separators.');
 }
 
-if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'")) {
-  throw new Error('Store catalog or checkout endpoint is missing.');
+if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'") || !server.includes("app.post('/api/support'")) {
+  throw new Error('Store catalog, checkout, or support endpoint is missing.');
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
-for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','/api/store/catalog','/api/store/orders']) {
+for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','/api/store/catalog','/api/store/orders','/api/support']) {
   if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
 }
 const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
