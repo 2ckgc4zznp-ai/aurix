@@ -398,10 +398,11 @@ button:active, a.primary-link:active {
   line-height:1;text-shadow:0 0 9px rgba(218,204,255,.28);
   will-change:transform;animation:snowfall-drift var(--snow-duration) linear var(--snow-delay) infinite;
 }
+.snowfall.is-scrolling .snowfall-flake{animation-play-state:paused}
 @keyframes snowfall-drift{
   0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
-  50%{transform:translate3d(var(--snow-drift),48vh,0) rotate(180deg)}
-  100%{transform:translate3d(calc(var(--snow-drift) * -.45),112vh,0) rotate(360deg)}
+  50%{transform:translate3d(var(--snow-drift),48vh,0) rotate(90deg)}
+  100%{transform:translate3d(calc(var(--snow-drift) * -.45),112vh,0) rotate(180deg)}
 }
 @media(prefers-reduced-motion:reduce){.snowfall{display:none!important}.snowfall-flake{animation:none!important}}
 
@@ -688,18 +689,26 @@ button:active, a.primary-link:active {
   const snowLayer = document.getElementById('snowfall');
   if (snowLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const flakes = ['❄','❅','❆','·'];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 22; i++) {
       const flake = document.createElement('span');
       flake.className = 'snowfall-flake';
       flake.textContent = flakes[i % flakes.length];
       flake.style.setProperty('--snow-x', (Math.random() * 100).toFixed(2) + '%');
-      flake.style.setProperty('--snow-size', (7 + Math.random() * 12).toFixed(1) + 'px');
-      flake.style.setProperty('--snow-duration', (12 + Math.random() * 17).toFixed(1) + 's');
-      flake.style.setProperty('--snow-delay', (-Math.random() * 28).toFixed(1) + 's');
-      flake.style.setProperty('--snow-drift', (Math.random() * 70 - 35).toFixed(1) + 'px');
-      flake.style.setProperty('--snow-opacity', (0.22 + Math.random() * 0.48).toFixed(2));
+      flake.style.setProperty('--snow-size', (7 + Math.random() * 11).toFixed(1) + 'px');
+      const duration = 30 + Math.random() * 22;
+      flake.style.setProperty('--snow-duration', duration.toFixed(1) + 's');
+      flake.style.setProperty('--snow-delay', (-Math.random() * duration).toFixed(1) + 's');
+      flake.style.setProperty('--snow-drift', (Math.random() * 40 - 20).toFixed(1) + 'px');
+      flake.style.setProperty('--snow-opacity', (0.20 + Math.random() * 0.36).toFixed(2));
       snowLayer.appendChild(flake);
     }
+    // Freeze the decorative flakes while the page is scrolling, then resume gently.
+    let snowResumeTimer;
+    window.addEventListener('scroll', () => {
+      snowLayer.classList.add('is-scrolling');
+      window.clearTimeout(snowResumeTimer);
+      snowResumeTimer = window.setTimeout(() => snowLayer.classList.remove('is-scrolling'), 220);
+    }, { passive: true });
   }
 
   renderCart();loadCatalog();
