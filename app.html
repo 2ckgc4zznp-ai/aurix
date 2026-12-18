@@ -507,7 +507,7 @@ button:active, a.primary-link:active {
  <div class="section-heading"><div><div class="eyebrow">PROJECT BUILDER</div><h2>Рассчитать проект</h2></div><p class="section-description">Выберите тип сайта и дополнительные функции. Это предварительный ориентир, точную цену подтвердим после обсуждения задачи.</p></div>
  <div class="platform-card">
   <div class="estimator">
-   <label>Тип проекта<select id="estimateType"><option value="500">Сайт-визитка — от 500 ₽</option><option value="2500">Сайт для бизнеса — от 2 500 ₽</option><option value="5000">Многостраничный сайт / магазин — от 5 000 ₽</option></select></label>
+   <label>Тип проекта<select id="estimateType"><option value="500" data-product-id="landing">Сайт-визитка — от 500 ₽</option><option value="2500" data-product-id="business">Сайт для бизнеса — от 2 500 ₽</option><option value="5000" data-product-id="premium">Многостраничный сайт / магазин — от 5 000 ₽</option></select></label>
    <label>Дополнительные функции<select id="estimateExtra"><option value="0">Без дополнительных функций</option><option value="0">Форма заявки</option><option value="0">Каталог / фильтры</option><option value="0">Интеграция Telegram</option></select></label>
    <div class="estimate-result"><span class="portfolio-tag">ПРЕДВАРИТЕЛЬНО</span><br><strong id="estimateTotal">от 500 ₽</strong><p>Это стартовая цена выбранного типа сайта. Дополнительные функции и итоговая стоимость согласуются отдельно после обсуждения задачи.</p></div>
    <button class="primary-link" id="estimateOrder" type="button">Обсудить проект ↗</button>
@@ -678,7 +678,7 @@ button:active, a.primary-link:active {
       const data=await response.json();
       if(!data||!Array.isArray(data.items))throw new Error('Сервер вернул некорректный каталог.');
       state.items=data.items.filter(item=>item&&typeof item.id==='string'&&typeof item.name==='string'&&typeof item.description==='string'&&typeof item.category==='string'&&Number.isSafeInteger(Number(item.price))&&Number(item.price)>=0);
-      renderProducts();renderCart();if(!state.items.length)throw new Error('Каталог пока пуст.');
+      syncEstimatorPrices(state.items);renderProducts();renderCart();if(!state.items.length)throw new Error('Каталог пока пуст.');
     }catch(error){
       productsNode.replaceChildren();const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз.';
       const retry=document.createElement('button');retry.type='button';retry.className='filter active';retry.textContent='Обновить каталог';retry.style.marginTop='13px';retry.addEventListener('click',loadCatalog);
@@ -782,7 +782,8 @@ button:active, a.primary-link:active {
 
 
   const estimateType=$('estimateType'),estimateExtra=$('estimateExtra');
-  function updateEstimate(){const total=Number(estimateType.value);$('estimateTotal').textContent='от '+numberFormat.format(total)+' ₽';}
+  function updateEstimate(){const total=Number(estimateType.value);$('estimateTotal').textContent=total>0?'от '+numberFormat.format(total)+' ₽':'Стоимость по запросу';}
+  function syncEstimatorPrices(items){const byId=new Map(items.map(item=>[item.id,item]));estimateType?.querySelectorAll('option[data-product-id]').forEach(option=>{const item=byId.get(option.dataset.productId);if(!item)return;option.value=String(item.price);option.textContent=item.name+' — '+(item.priceLabel||(item.price>0?'от '+numberFormat.format(item.price)+' ₽':'по запросу'));});updateEstimate();}
   estimateType?.addEventListener('change',updateEstimate);estimateExtra?.addEventListener('change',updateEstimate);
   $('estimateOrder')?.addEventListener('click',()=>{const base=estimateType.options[estimateType.selectedIndex].text;const extra=estimateExtra.options[estimateExtra.selectedIndex].text;openSupport();$('supportMessage').value='Хочу обсудить проект: '+base+'. Дополнительно: '+extra+'.';});
   $('reviewSupport')?.addEventListener('click',()=>{openSupport();$('supportMessage').value='Хочу оставить отзыв о работе с AURIX. ';});
