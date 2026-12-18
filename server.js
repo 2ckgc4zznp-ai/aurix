@@ -120,6 +120,26 @@ const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || '').trim();
 const isAdmin = ctx => ADMIN_ID.length > 0 && String(ctx.from?.id) === ADMIN_ID;
 const APP_URL = PUBLIC_BASE_URL ? `${PUBLIC_BASE_URL}/app` : null;
 const conversation = new Map();
+const CONVERSATION_TTL_MS = 30 * 60 * 1000;
+const MAX_CONVERSATIONS = 5000;
+function setConversation(userId, state) {
+  const key = String(userId);
+  if (!conversation.has(key) && conversation.size >= MAX_CONVERSATIONS) {
+    const oldestKey = conversation.keys().next().value;
+    if (oldestKey !== undefined) conversation.delete(oldestKey);
+  }
+  conversation.set(key, { ...state, expiresAt: Date.now() + CONVERSATION_TTL_MS });
+}
+function getConversation(userId) {
+  const key = String(userId);
+  const state = getConversation(key);
+  if (!state) return null;
+  if (!Number.isFinite(state.expiresAt) || state.expiresAt <= Date.now()) {
+    conversation.delete(key);
+    return null;
+  }
+  return state;
+}
 
 const STATUS_LABELS = {
   new: 'Новая',
@@ -189,7 +209,7 @@ async function notifyAdmin(text, replyMarkup) {
   }
 }
 function startOrder(ctx) {
-  conversation.set(String(ctx.from.id), { step: 'name', values: {} });
+  setConversation(ctx.from.id, { step: 'name', values: {} });
   return ctx.reply(
     'Отлично, давай оформим заявку. Напиши, как к тебе обращаться.\n\nДля отмены отправь /cancel.',
     { reply_markup: new InlineKeyboard().text('✖️ Отменить заявку', 'customer:cancel') }
@@ -278,7 +298,7 @@ bot.command('prices', async ctx => {
 });
 bot.command('myid', ctx => ctx.reply(`Твой Telegram ID: ${ctx.from.id}`));
 bot.command('support', async ctx => {
-  conversation.set(String(ctx.from.id), { step: 'support', values: {} });
+  setConversation(ctx.from.id, { step: 'support', values: {} });
   await ctx.reply('Напиши одним сообщением, чем мы можем помочь. Для отмены отправь /cancel.');
 });
 bot.command('admin', async ctx => {
@@ -361,7 +381,7 @@ bot.callbackQuery('customer:cancel', async ctx => {
 });
 bot.callbackQuery(/^order:service:(.+)$/, async ctx => {
   await ctx.answerCallbackQuery();
-  const state = conversation.get(String(ctx.from.id));
+  const state = getConversation(ctx.from.id);
   if (!state || state.step !== 'service') return ctx.reply('Начни оформление заново командой /order.');
   state.values.service = ctx.match[1];
   state.step = 'budget';
@@ -412,6 +432,10 @@ bot.on('message:text', async ctx => {
   const state = conversation.get(String(ctx.from.id));
   if (state?.step === 'support') {
     const message = ctx.message.text.trim().slice(0, 2000);
+    if (!message) {
+      await ctx.reply('Сообщение не должно быть пустым. Напиши, чем помочь.');
+      return;
+    }
     const result = db.prepare('INSERT INTO support_messages(telegram_user_id,username,message) VALUES(?,?,?)')
       .run(String(ctx.from.id), ctx.from.username || '', message);
     conversation.delete(String(ctx.from.id));
@@ -509,9 +533,8 @@ app.get('/api/store/catalog', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ items: storeCatalog() });
 });
-app.post('/api/store/orders', orderLimiter, async (req, res) => {
-  const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
-  if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
+app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {
+  const user = req.telegramUser;
 
   const clean = value => String(value ?? '').trim();
   const customerName = clean(req.body?.customerName);
@@ -577,9 +600,8 @@ app.post('/api/store/orders', orderLimiter, async (req, res) => {
   await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
-app.post('/api/orders', orderLimiter, (req, res) => {
-  const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
-  if (!user) return res.status(401).json({ error: 'Открой Mini App через Telegram и попробуй ещё раз.' });
+app.post('/api/orders', orderLimiter, requireTelegramUser, (req, res) => {
+  const user = req.telegramUser;
   const clean = value => String(value ?? '').trim();
   const name = clean(req.body?.name);
   const service = clean(req.body?.service);
