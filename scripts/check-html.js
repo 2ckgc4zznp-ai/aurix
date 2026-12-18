@@ -15,8 +15,8 @@ if (!server.includes("https://web.telegram.org")) {
 if (!server.includes("req.body?.consent !== true")) {
   throw new Error('Server must validate explicit order consent.');
 }
-if (!server.includes("app.post('/api/store/orders', orderLimiter, async (req, res) => {")) {
-  throw new Error('Store order route must be async before awaiting admin notification.');
+if (!server.includes("app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {")) {
+  throw new Error('Store order route must validate Telegram init data before processing and await admin notification.');
 }
 if (!server.includes("path.join(__dirname, 'app.html')")) {
   throw new Error('Mini App route does not point to the tracked app.html file.');
