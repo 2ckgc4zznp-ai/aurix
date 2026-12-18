@@ -37,6 +37,12 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','/api/store/catalog','/api/store/orders','/api/support']) {
   if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
 }
+const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicateIds.length) throw new Error('Duplicate HTML ids found: ' + [...new Set(duplicateIds)].join(', '));
+if (!html.includes('button:active') || !html.includes('transform: none !important;')) {
+  throw new Error('Button interactions must not apply scale or transform effects.');
+}
 const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim().length > 0);
