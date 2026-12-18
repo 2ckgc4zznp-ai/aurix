@@ -442,13 +442,33 @@ button:active, a.primary-link:active {
  .hero-art.aurix-living .art-core .aurix-symbol,.hero-art.aurix-living .art-dot{animation:none!important}
 }
 
+
+/* AURIX platform additions */
+.platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.platform-card{border:1px solid var(--line2);border-radius:18px;padding:20px;background:linear-gradient(145deg,rgba(35,25,53,.78),rgba(15,11,24,.92))}
+.platform-card h3{font-size:16px;margin:0 0 8px}.platform-card p{color:#aaa0bd;font-size:12px;line-height:1.7;margin:0 0 14px}
+.platform-card .primary-link{padding:11px 14px;font-size:11px}
+.portfolio-tag{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:5px 9px;color:#c5a8ff;font-size:9px;letter-spacing:1px;margin-bottom:12px}
+.portfolio-preview{min-height:125px;border:1px solid rgba(198,165,255,.18);border-radius:13px;margin:0 0 14px;padding:15px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 80% 20%,rgba(161,111,255,.18),transparent 45%),#100c1a}
+.portfolio-preview strong{font-size:20px;letter-spacing:-.7px}.portfolio-preview span{color:#a99cbd;font-size:10px;margin-top:5px}
+.estimator{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.estimator label{display:grid;gap:7px;color:#c9bddc;font-size:11px}
+.estimator select,.estimator input{width:100%;background:#0e0a17;color:#f7f4ff;border:1px solid var(--line2);border-radius:10px;padding:11px}
+.estimate-result{grid-column:1/-1;padding:15px;border:1px solid var(--line2);border-radius:13px;background:rgba(183,145,255,.07)}
+.estimate-result strong{font-size:20px}.estimate-result p{font-size:10px;color:#a99fba;margin:5px 0 0}
+.account-list{display:grid;gap:9px;margin-top:12px}.account-order{padding:13px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}
+.account-order strong{display:flex;justify-content:space-between;gap:10px;font-size:12px}.account-order p{color:#a99fba;font-size:10px;margin:5px 0 0;line-height:1.6}
+.account-status{color:#c6a6ff;white-space:nowrap}
+.language-toggle{border:1px solid var(--line2);border-radius:10px;background:transparent;color:#cdb8f3;padding:8px 10px;font-size:10px;font-weight:800}
+@media(max-width:600px){.platform-grid,.estimator{grid-template-columns:1fr}.estimate-result{grid-column:auto}}
+
 </style>
 </head>
 <body>
 <div class="snowfall" id="snowfall" aria-hidden="true"></div>
 <header class="shell topbar">
   <a class="brand" href="#top" aria-label="AURIX — на главную"><span class="brand-mark" aria-hidden="true"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></span><span><span class="brand-name">AURIX</span><span class="brand-caption">WEB STUDIO · DESIGN & DEVELOPMENT</span></span></a>
-  <div class="top-actions">
+  <div class="top-actions"><button class="language-toggle" id="languageToggle" type="button" aria-label="Переключить язык">RU / EN</button>
     <button class="support-link" id="supportButton" type="button" aria-label="Открыть чат с AURIX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 11h8M8 14.5h5"/></svg><span>Связаться</span></button>
     <button class="cart-trigger" id="topCart" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Корзина <span class="cart-count" id="cartCount">0</span></button>
   </div>
@@ -473,7 +493,35 @@ button:active, a.primary-link:active {
     <article class="process-step"><span class="step-visual" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 17 5-5 3 3 7-8"/><path d="M14 7h5v5"/><path d="M4 21h16"/></svg></span><span class="step-num">02 / ПРОЕКТИРОВАНИЕ</span><h3>Планируем работу</h3><p>Определяем страницы, внешний вид и нужные функции. До начала работы вы понимаете, что получите, сколько это займёт и во сколько обойдётся.</p></article>
     <article class="process-step"><span class="step-visual" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.5"/><circle cx="12" cy="12" r="9"/></svg></span><span class="step-num">03 / РЕАЛИЗАЦИЯ</span><h3>Делаю и проверяю</h3><p>Собираю сайт, проверяю его на телефоне и компьютере, исправляю найденные мелочи. После этого показываю результат и передаю проект.</p></article>
   </div></div></section>
-  <section class="faq-section"><div class="section-heading"><div><div class="eyebrow">Честно и по делу</div><h2>Важные детали</h2></div></div><div class="faq-list">
+  
+<section class="section" id="portfolio">
+ <div class="section-heading"><div><div class="eyebrow">SELECTED CONCEPTS</div><h2>Портфолио AURIX</h2></div><p class="section-description">Примеры визуальных направлений. Это демонстрационные концепции, а не выданные за реальные клиентские проекты кейсы.</p></div>
+ <div class="platform-grid">
+  <article class="platform-card"><div class="portfolio-preview"><span>STUDIO / 01</span><strong>FORMA<br>ARCHITECTURE</strong><span>Архитектура · минимализм · портфолио</span></div><span class="portfolio-tag">ДЕМО-КОНЦЕПЦИЯ</span><h3>Сайт-портфолио</h3><p>Чистая презентация услуг, проектов и контактов для творческой студии.</p></article>
+  <article class="platform-card"><div class="portfolio-preview"><span>COMMERCE / 02</span><strong>MONO<br>OBJECTS</strong><span>Каталог · карточки · заказ</span></div><span class="portfolio-tag">ДЕМО-КОНЦЕПЦИЯ</span><h3>Интернет-магазин</h3><p>Каталог товаров, удобная навигация и путь от выбора до заявки.</p></article>
+ </div>
+</section>
+<section class="section" id="estimator">
+ <div class="section-heading"><div><div class="eyebrow">PROJECT BUILDER</div><h2>Рассчитать проект</h2></div><p class="section-description">Выберите тип сайта и дополнительные функции. Это предварительный ориентир, точную цену подтвердим после обсуждения задачи.</p></div>
+ <div class="platform-card">
+  <div class="estimator">
+   <label>Тип проекта<select id="estimateType"><option value="500">Сайт-визитка — от 500 ₽</option><option value="2500">Сайт для бизнеса — от 2 500 ₽</option><option value="5000">Многостраничный сайт / магазин — от 5 000 ₽</option></select></label>
+   <label>Дополнительные функции<select id="estimateExtra"><option value="0">Без дополнительных функций</option><option value="500">Форма заявки (+500 ₽ ориентир)</option><option value="1000">Каталог / фильтры (+1 000 ₽ ориентир)</option><option value="1500">Интеграция Telegram (+1 500 ₽ ориентир)</option></select></label>
+   <div class="estimate-result"><span class="portfolio-tag">ПРЕДВАРИТЕЛЬНО</span><br><strong id="estimateTotal">от 500 ₽</strong><p>Не является офертой. Итоговая стоимость зависит от объёма, дизайна и интеграций.</p></div>
+   <button class="primary-link" id="estimateOrder" type="button">Обсудить проект ↗</button>
+  </div>
+ </div>
+</section>
+<section class="section" id="account">
+ <div class="section-heading"><div><div class="eyebrow">CLIENT SPACE</div><h2>Личный кабинет</h2></div><p class="section-description">Ваши заявки и их текущий статус. Доступ защищён проверкой Telegram Mini App.</p></div>
+ <div class="platform-card"><h3>Мои заявки</h3><p id="accountHint">Откройте AURIX через Telegram, чтобы посмотреть свои заявки.</p><div class="account-list" id="accountOrders"></div><button class="primary-link" id="refreshAccount" type="button">Обновить статус ↻</button></div>
+</section>
+<section class="section" id="reviews">
+ <div class="section-heading"><div><div class="eyebrow">CLIENT FEEDBACK</div><h2>Отзывы клиентов</h2></div></div>
+ <div class="platform-card"><h3>Ваше мнение важно</h3><p>Мы публикуем только реальные отзывы с разрешения клиентов. Если вы уже работали с AURIX, поделитесь впечатлением — после проверки добавим его в этот раздел.</p><button class="primary-link" id="reviewSupport" type="button">Оставить отзыв ↗</button></div>
+</section>
+
+<section class="faq-section"><div class="section-heading"><div><div class="eyebrow">Честно и по делу</div><h2>Важные детали</h2></div></div><div class="faq-list">
     <details><summary>Когда станет известна итоговая цена?</summary><p>После короткого обсуждения задачи я оценю объём работ и назову стоимость. До старта согласуем цену и этапы — без неожиданных доплат посреди проекта.</p></details>
     <details><summary>Почему цена начинается с «от»?</summary><p>Потому что простой сайт на одну страницу и проект с каталогом и дополнительными функциями — разный объём работы. Точную цену назову, когда пойму, что именно вам нужно.</p></details>
     <details><summary>А если мне нужно сразу несколько услуг?</summary><p>Да. Добавьте нужные услуги в заявку или опишите всё в комментарии. Я посмотрю на задачу целиком и предложу, как удобнее её собрать.</p></details>
@@ -729,6 +777,30 @@ button:active, a.primary-link:active {
     snowGround.style.setProperty('--snow-depth', snowDepth.toFixed(1) + 'px');
     snowGround.classList.add('is-visible');
   }
+
+
+  const estimateType=$('estimateType'),estimateExtra=$('estimateExtra');
+  function updateEstimate(){const total=Number(estimateType.value)+Number(estimateExtra.value);$('estimateTotal').textContent='от '+numberFormat.format(total)+' ₽';}
+  estimateType?.addEventListener('change',updateEstimate);estimateExtra?.addEventListener('change',updateEstimate);
+  $('estimateOrder')?.addEventListener('click',()=>{const base=estimateType.options[estimateType.selectedIndex].text;const extra=estimateExtra.options[estimateExtra.selectedIndex].text;$('comment').value='Интересует: '+base+'. Дополнительно: '+extra+'.';setCartOpen(true);});
+  $('reviewSupport')?.addEventListener('click',openSupport);
+  async function loadAccount(){
+    const hint=$('accountHint'),list=$('accountOrders');if(!hint||!list)return;
+    if(!tg||!tg.initData){hint.textContent='Личный кабинет доступен при открытии Mini App через Telegram.';return;}
+    hint.textContent='Загружаем ваши заявки…';list.replaceChildren();
+    try{
+      const response=await fetch('/api/account',{headers:{'X-Telegram-Init-Data':tg.initData,Accept:'application/json'},cache:'no-store'});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось загрузить заявки.');
+      if(!Array.isArray(data.orders)||!data.orders.length){hint.textContent='Пока заявок нет. Выберите услугу в каталоге — мы поможем оформить заказ.';return;}
+      hint.textContent='Найдено заявок: '+data.orders.length;
+      const labels={new:'Новая',in_progress:'В работе',done:'Завершена',cancelled:'Отменена'};
+      data.orders.forEach(order=>{const card=document.createElement('article');card.className='account-order';const title=document.createElement('strong');const id=document.createElement('span');id.textContent='№'+order.id;const status=document.createElement('span');status.className='account-status';status.textContent=labels[order.status]||'Статус уточняется';title.append(id,status);const detail=document.createElement('p');detail.textContent=order.service+' · '+order.created_at;card.append(title,detail);list.append(card);});
+    }catch(error){hint.textContent=error.message||'Ошибка загрузки. Попробуйте ещё раз.';}
+  }
+  $('refreshAccount')?.addEventListener('click',loadAccount);
+  loadAccount();
+  const languageToggle=$('languageToggle');
+  languageToggle?.addEventListener('click',()=>{const english=document.documentElement.lang!=='en';document.documentElement.lang=english?'en':'ru';languageToggle.textContent=english?'EN / RU':'RU / EN';languageToggle.setAttribute('aria-label',english?'Switch language to Russian':'Switch language to English');$('accountHint').textContent=english?'For the English version, contact AURIX support.':'Откройте AURIX через Telegram, чтобы посмотреть свои заявки.';});
 
   renderCart();loadCatalog();
 })();
