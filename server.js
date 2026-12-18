@@ -77,25 +77,25 @@ const STORE_PRODUCTS = [
     id: 'landing',
     category: 'Сайты',
     name: 'Сайт-визитка',
-    description: 'Стильная одностраничная презентация, которая знакомит с вами, раскрывает ваши преимущества и помогает посетителю сделать следующий шаг.',
+    description: 'Небольшой сайт на одной странице: расскажет о вас или вашем деле, покажет главное и даст клиенту понятный способ связаться.',
     priceKey: 'storePriceLanding',
     icon: '↗',
-    label: 'Лаконичная презентация'
+    label: 'Сайт на одной странице'
   },
   {
     id: 'business',
     category: 'Сайты',
     name: 'Сайт для бизнеса',
-    description: 'Полноценное представительство компании: понятная структура, страницы услуг, убедительная подача и удобные способы связаться.',
+    description: 'Сайт для компании или частного специалиста. Разложим услуги по страницам, добавим нужную информацию и сделаем так, чтобы клиенту было легко сориентироваться.',
     priceKey: 'storePriceBusiness',
     icon: '▦',
-    label: 'Цифровое представительство'
+    label: 'Сайт для компании'
   },
   {
     id: 'premium',
     category: 'Сайты',
-    name: 'Больше возможностей сайт / магазин',
-    description: 'Многостраничный сайт или интернет-магазин с продуманными разделами, нужными сценариями и возможностью развивать проект дальше.',
+    name: 'Много страниц и функций сайт / магазин',
+    description: 'Если одной страницы уже мало: несколько разделов, каталог или магазин. Состав работ обсудим заранее, чтобы не добавлять ненужные функции.',
     priceKey: 'storePricePremium',
     icon: '◇',
     label: 'Расширенный'
@@ -104,10 +104,10 @@ const STORE_PRODUCTS = [
     id: 'design',
     category: 'Дизайн',
     name: 'Дизайн и доработка',
-    description: 'Точная визуальная настройка существующего проекта: улучшим композицию, типографику, цвет, отдельные экраны и пользовательский путь.',
+    description: 'Если сайт уже есть, но что-то выглядит или работает не так: разберу конкретные места и помогу поправить дизайн, тексты или отдельные блоки.',
     priceKey: 'storePriceDesign',
     icon: '✳',
-    label: 'Визуальная точность'
+    label: 'Доработка существующего сайта'
   }
 ];
 const putSetting = db.prepare(`
@@ -206,7 +206,7 @@ async function completeChatOrder(ctx, state) {
   );
   conversation.delete(String(u.id));
   await ctx.reply(
-    `Заявка №${result.lastInsertRowid} принята!\nКоманда AURIX получила информацию и свяжется с тобой. Спасибо за доверие.`,
+    `Заявка №${result.lastInsertRowid} принята!\nЯ получил заявку и свяжусь с тобой. Спасибо!`,
     { reply_markup: mainKeyboard() }
   );
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
@@ -253,7 +253,7 @@ async function handleConversation(ctx) {
 bot.command('start', async ctx => {
   conversation.delete(String(ctx.from.id));
   await ctx.reply(
-    'AURIX — DIGITAL STUDIO\n\nСоздаём сайты и цифровые решения для бизнеса и личных проектов.\nВыбери удобный способ начать:',
+    'AURIX — DIGITAL STUDIO\n\nДелаю сайты для бизнеса и личных проектов. Расскажи, что задумал — выбери, с чего начнём:',
     { reply_markup: mainKeyboard() }
   );
 });
@@ -346,7 +346,7 @@ bot.callbackQuery('customer:portfolio', async ctx => {
 bot.callbackQuery('customer:support', async ctx => {
   await ctx.answerCallbackQuery();
   conversation.set(String(ctx.from.id), { step: 'support', values: {} });
-  await ctx.reply('Напиши вопрос одним сообщением. Мы передадим его команде AURIX. Для отмены — /cancel.');
+  await ctx.reply('Напиши вопрос одним сообщением. Я прочитаю сообщение и отвечу здесь. Для отмены — /cancel.');
 });
 bot.callbackQuery('customer:cancel', async ctx => {
   await ctx.answerCallbackQuery({ text: 'Заявка отменена' });
@@ -409,7 +409,7 @@ bot.on('message:text', async ctx => {
     const result = db.prepare('INSERT INTO support_messages(telegram_user_id,username,message) VALUES(?,?,?)')
       .run(String(ctx.from.id), ctx.from.username || '', message);
     conversation.delete(String(ctx.from.id));
-    await ctx.reply('Сообщение передано команде AURIX. Спасибо! Мы ответим в этом чате.', { reply_markup: mainKeyboard() });
+    await ctx.reply('Сообщение получил, спасибо! Отвечу тебе в этом чате.', { reply_markup: mainKeyboard() });
     await notifyAdmin(
       `Обращение в поддержку #${result.lastInsertRowid}\nКлиент: ${ctx.from.username ? '@' + ctx.from.username : ctx.from.id}\nTelegram ID: ${ctx.from.id}\n\n${message}`
     );
