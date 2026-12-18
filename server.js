@@ -485,7 +485,7 @@ app.get('/api/store/catalog', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ items: storeCatalog() });
 });
-app.post('/api/store/orders', orderLimiter, (req, res) => {
+app.post('/api/store/orders', orderLimiter, async (req, res) => {
   const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
   if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
 
