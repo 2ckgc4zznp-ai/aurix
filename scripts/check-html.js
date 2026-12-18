@@ -34,7 +34,7 @@ if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.po
   throw new Error('Store catalog, checkout, or support endpoint is missing.');
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
-for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
+for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','aria-label="Основная навигация"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
   if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
 }
 
