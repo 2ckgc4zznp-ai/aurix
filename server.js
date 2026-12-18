@@ -572,6 +572,20 @@ app.get('/api/store/catalog', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ items: storeCatalog() });
 });
+
+app.get('/api/account', requireTelegramUser, (req, res) => {
+  const userId = String(req.telegramUser.id);
+  const orders = db.prepare(`
+    SELECT id, service, status, created_at
+    FROM orders
+    WHERE telegram_user_id = ?
+    ORDER BY created_at DESC, id DESC
+    LIMIT 50
+  `).all(userId);
+  res.set('Cache-Control', 'private, no-store, max-age=0');
+  res.json({ orders });
+});
+
 app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {
   const user = req.telegramUser;
 
