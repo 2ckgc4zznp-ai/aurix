@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#090817">
 <meta name="description" content="AURIX — независимая веб-студия. Разработка сайтов для бизнеса и личных проектов: от первой идеи до запуска. Обсудим задачу и согласуем стоимость заранее.">
 <title>AURIX — разработка сайтов для бизнеса и проектов</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090817'/%3E%3Cpath d='M50 12 14 86h14L50 42l22 44h14L50 12Z' fill='none' stroke='%23b994ff' stroke-width='7'/%3E%3Cpath d='M8 66C28 83 66 85 91 48' fill='none' stroke='%23a77cff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090b0e;--surface:#11151b;--surface2:#171c24;--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.16);--text:#f4f6f8;--muted:#9ba4b1;--soft:#c2c9d2;--danger:#ff8f91;--content:1080px}
@@ -513,11 +514,56 @@ body{
 .success-state h3{color:#f7f2ff}.success-state p{color:#b5abc9}.success-number{border-color:var(--line2);color:#eadfff}
 @media(prefers-reduced-motion:reduce){.product:hover,.primary-link:hover,.cart-trigger:hover{transform:none}}
 
+
+/* AURIX identity refresh — metallic violet mark and consistent icon system */
+:root{color-scheme:dark;--bg:#090817;--surface:#11101d;--surface2:#191629;--line:rgba(207,190,255,.13);--line2:rgba(207,190,255,.25);--text:#f7f4ff;--muted:#aaa2bc;--soft:#d0c8e0;--danger:#ff929e}
+body{background:radial-gradient(ellipse 58% 34% at 78% 0%,rgba(112,69,201,.2),transparent 72%),radial-gradient(ellipse 45% 35% at 0% 38%,rgba(68,43,126,.13),transparent 72%),var(--bg);color:var(--text)}
+.topbar{border-color:var(--line)}
+.brand{gap:13px}.brand-mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;border:1px solid rgba(190,157,255,.35);background:linear-gradient(145deg,#211832,#0e0b19 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 28px rgba(100,62,174,.2);font-size:0;overflow:hidden}
+.aurix-symbol{display:block;width:100%;height:100%;overflow:visible}.brand-mark .aurix-symbol{width:34px;height:34px}
+.brand-name{letter-spacing:4px}.brand-caption{color:#9b8bb9;letter-spacing:2px}
+.support-link{color:#b7accd}.support-link svg{color:#b78cff}
+.cart-trigger{background:#eee8ff;color:#171021;border-color:#eee8ff}.cart-trigger:hover{background:#fff}.cart-count{background:#6f4bc1;color:#fff}
+.eyebrow{color:#c0a8f5}.eyebrow:before{background:#9569e8}
+.hero h1 span{background:linear-gradient(100deg,#f5f0ff 0%,#c3a7ff 54%,#8b65d7 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-copy{color:#b4acc5}
+.primary-link{background:linear-gradient(110deg,#c5a5ff,#9569e8);color:#160d25;border:1px solid #c5a5ff;box-shadow:0 9px 28px rgba(139,91,221,.22)}
+.primary-link:hover{background:#d7c2ff;border-color:#d7c2ff}.secondary-note{color:#a197b5}
+.hero-art{min-height:340px;border-color:rgba(184,145,255,.2);border-radius:28px;background:radial-gradient(circle at 50% 46%,rgba(147,95,226,.2),transparent 34%),linear-gradient(145deg,#1a1428,#0b0913 76%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 90px rgba(0,0,0,.32)}
+.hero-art:before{border-color:rgba(172,132,255,.18)}.hero-art:after{border-color:rgba(172,132,255,.25)}
+.art-orbit{border-color:rgba(183,145,255,.2);box-shadow:0 0 65px rgba(151,100,238,.13),inset 0 0 55px rgba(151,100,238,.08)}
+.art-core{width:146px;height:146px;border-radius:38px;border:1px solid rgba(194,161,255,.4);background:linear-gradient(145deg,#34244d 0%,#1a1328 52%,#0b0913 100%);box-shadow:0 22px 65px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),0 0 55px rgba(145,91,225,.16);font-size:0;letter-spacing:0}
+.art-core .aurix-symbol{width:104px;height:104px;filter:drop-shadow(0 0 12px rgba(165,120,255,.35))}
+.art-dot{background:#c9a9ff;box-shadow:0 0 22px rgba(180,133,255,.9)}.art-dot.two{background:#8b64d8}
+.art-caption{color:#b8a7d4}.art-index{color:#b09acb}
+.trust-strip{border-color:var(--line);background:rgba(255,255,255,.025)}.trust-icon{border-color:var(--line2);color:#c8a8ff}.trust-copy span{color:#a49ab7}
+.section-description{color:#aaa1bb}.filter{border-color:var(--line2);color:#b9afca}.filter:hover{border-color:rgba(199,168,255,.55);color:#fff}.filter.active{background:#c7a8ff;color:#170e24;border-color:#c7a8ff}
+.product{border-color:var(--line);background:linear-gradient(150deg,rgba(31,24,48,.97),rgba(14,11,23,.99) 78%)}
+.product:hover{border-color:rgba(190,151,255,.42);box-shadow:0 18px 45px rgba(0,0,0,.28),0 0 32px rgba(119,76,189,.08)}
+.product-icon{border-color:rgba(185,145,255,.28);background:linear-gradient(145deg,#392754,#171123);color:#d4baff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.product-index{color:#9382b1}.product-label{color:#b39bd8}.product h3{color:#f6f1ff}.product p{color:#aaa1bb}
+.price-caption{color:#9489a8}.product-price{color:#f2eaff}
+.add-button{background:#c7a8ff;color:#170e24;border-color:#c7a8ff}.add-button:hover{background:#dbc8ff;border-color:#dbc8ff}.add-button.added{background:#29203a;color:#e9dcff;border-color:#7757a8}
+.process-section{border-color:var(--line);background:linear-gradient(145deg,rgba(31,24,48,.84),rgba(13,10,21,.94))}
+.step-visual{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(185,145,255,.27);border-radius:12px;background:linear-gradient(145deg,#302144,#171122);color:#c9a8ff}
+.step-visual svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.step-num{color:#a48cc9}.process-step{border-color:var(--line2)}.process-step p,.faq-list details p{color:#aaa1bb}
+.faq-list{border-color:var(--line)}.faq-list details{border-color:var(--line)}.faq-list summary:after{color:#bd9bfa}
+.last-cta{border-color:rgba(185,145,255,.25);background:linear-gradient(115deg,#2a1d40,#120e1e 72%)}
+.last-cta p{color:#b0a5c3}.footer{border-color:var(--line);color:#8d829f}.footer strong{color:#e7dcf8}
+.mobile-cart-bar{background:linear-gradient(180deg,rgba(9,8,23,0),rgba(9,8,23,.97) 24%)}
+.mobile-cart-button{background:#c7a8ff;color:#170e24;border-color:rgba(199,168,255,.5)}.mobile-cart-button small{color:#514064}
+.drawer{border-color:rgba(185,145,255,.25);background:linear-gradient(155deg,#211832,#0e0b18 76%)}
+.drawer-close,.remove-item{border-color:var(--line2);color:#e4d8f5}.field input,.field textarea{border-color:var(--line2);background:#0c0915}.field input:focus,.field textarea:focus{border-color:#ad85f0;box-shadow:0 0 0 3px rgba(173,133,240,.12)}
+.consent input{accent-color:#b995ff}.submit-order{background:#c7a8ff;color:#170e24}.submit-order:hover{background:#dbc8ff}
+.success-icon{border-color:rgba(185,145,255,.35);background:rgba(185,145,255,.1);color:#d0b3ff}
+@media(max-width:700px){.hero-art{min-height:245px}.art-core{width:112px;height:112px;border-radius:31px}.art-core .aurix-symbol{width:80px;height:80px}}
+
 </style>
 </head>
 <body>
 <header class="shell topbar">
-  <a class="brand" href="#top" aria-label="AURIX — на главную"><span class="brand-mark" aria-hidden="true">A.</span><span><span class="brand-name">AURIX</span><span class="brand-caption">WEB STUDIO · DESIGN & DEVELOPMENT</span></span></a>
+  <a class="brand" href="#top" aria-label="AURIX — на главную"><span class="brand-mark" aria-hidden="true"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></span><span><span class="brand-name">AURIX</span><span class="brand-caption">WEB STUDIO · DESIGN & DEVELOPMENT</span></span></a>
   <div class="top-actions">
     <button class="support-link" id="supportButton" type="button" aria-label="Открыть чат с AURIX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 11h8M8 14.5h5"/></svg><span>Связаться</span></button>
     <button class="cart-trigger" id="topCart" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Корзина <span class="cart-count" id="cartCount">0</span></button>
@@ -526,7 +572,7 @@ body{
 <main id="top" class="shell">
   <section class="hero">
     <div><div class="eyebrow">AURIX · ВЕБ-СТУДИЯ</div><h1>Сайт, который<span>работает на ваше дело.</span></h1><p class="hero-copy">Разрабатываю сайты для компаний, специалистов и новых проектов. Вникаю в задачу, продумываю структуру и дизайн, собираю всё в цельный продукт. Без лишних функций и обещаний ради красивых слов.</p><div class="hero-actions"><a class="primary-link" href="#catalog">Посмотреть услуги <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="secondary-note">Без шаблонных решений и лишней суеты.</span></div></div>
-    <div class="hero-art" aria-label="Визуальный знак AURIX"><div class="art-orbit"></div><div class="art-core">A.</div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
+    <div class="hero-art" aria-label="Визуальный знак AURIX"><div class="art-orbit"></div><div class="art-core"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
   </section>
   <section class="trust-strip" aria-label="Принципы работы">
     <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.2 17 19.5 6.5"/><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg></span><span class="trust-copy"><strong>Сначала разбираюсь</strong><span>Не предлагаю лишнего</span></span></div>
