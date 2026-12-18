@@ -447,14 +447,6 @@ app.use(express.json({ limit: '10kb', strict: true, type: 'application/json' }))
 // Serve only the explicit Mini App route; never expose the project root or the SQLite data directory.
 
 const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Слишком много заявок. Попробуй позже.' } });
-const userOrderLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 5,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  keyGenerator: req => String(req.telegramUser?.id || req.ip),
-  message: { error: 'Слишком много заявок с этого аккаунта. Попробуй позже.' }
-});
 function requireTelegramUser(req, res, next) {
   const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
   if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
