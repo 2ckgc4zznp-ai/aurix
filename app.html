@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090817">
+<meta name="theme-color" content="#080711">
 <meta name="description" content="AURIX — независимая веб-студия. Разработка сайтов для бизнеса и личных проектов: от первой идеи до запуска. Обсудим задачу и согласуем стоимость заранее.">
 <title>AURIX — разработка сайтов для бизнеса и проектов</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090817'/%3E%3Cpath d='M50 12 14 86h14L50 42l22 44h14L50 12Z' fill='none' stroke='%23b994ff' stroke-width='7'/%3E%3Cpath d='M8 66C28 83 66 85 91 48' fill='none' stroke='%23a77cff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -362,6 +362,29 @@ body{margin:0}
  .drawer{width:100%;max-width:100%;padding:18px}
 }
 
+
+/* Interaction stability: controls must never grow, shrink or jump when tapped. */
+button,
+button:hover,
+button:focus,
+button:focus-visible,
+button:active,
+a.primary-link,
+a.primary-link:hover,
+a.primary-link:focus,
+a.primary-link:active,
+[role="button"] {
+  transform: none !important;
+  scale: none !important;
+}
+button, a.primary-link {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:active, a.primary-link:active {
+  filter: brightness(.96);
+}
+
 </style>
 </head>
 <body>
@@ -375,7 +398,7 @@ body{margin:0}
 <main id="top" class="shell">
   <section class="hero">
     <div><div class="eyebrow">AURIX · ВЕБ-СТУДИЯ</div><h1>Сайт, который<span>работает на ваше дело.</span></h1><p class="hero-copy">Разрабатываю сайты для компаний, специалистов и новых проектов. Вникаю в задачу, продумываю структуру и дизайн, собираю всё в цельный продукт. Без лишних функций и обещаний ради красивых слов.</p><div class="hero-actions"><a class="primary-link" href="#catalog">Посмотреть услуги <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="secondary-note">Без шаблонных решений и лишней суеты.</span></div></div>
-    <div class="hero-art" aria-label="Визуальный знак AURIX"><div class="art-orbit"></div><div class="art-core"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetal" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetal)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
+    <div class="hero-art" aria-label="Визуальный знак AURIX"><div class="art-orbit"></div><div class="art-core"><svg class="aurix-symbol" viewBox="0 0 100 100" role="img" aria-label="Знак AURIX"><defs><linearGradient id="aurixMetalHero" x1="18" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bca2ff"/><stop offset="1" stop-color="#7650d9"/></linearGradient></defs><path d="M50 9 14 86h14L50 39l22 47h14L50 9Z" fill="none" stroke="url(#aurixMetalHero)" stroke-width="7" stroke-linejoin="round"/><path d="M8 66C28 83 66 85 91 48" fill="none" stroke="#a77cff" stroke-width="4.5" stroke-linecap="round"/></svg></div><span class="art-dot one"></span><span class="art-dot two"></span><span class="art-index">A / 001</span><span class="art-caption">DESIGN WITH PURPOSE · BUILT TO WORK</span></div>
   </section>
   <section class="trust-strip" aria-label="Принципы работы">
     <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.2 17 19.5 6.5"/><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg></span><span class="trust-copy"><strong>Сначала разбираюсь</strong><span>Не предлагаю лишнего</span></span></div>
@@ -438,7 +461,7 @@ body{margin:0}
 'use strict';
 (function(){
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#090b0e'); tg.setBackgroundColor('#090b0e'); } catch (_) {} }
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#080711'); tg.setBackgroundColor('#080711'); } catch (_) {} }
   const state={items:[],cart:new Set(),category:'Все',submitting:false};
   const $=id=>document.getElementById(id);
   const numberFormat=new Intl.NumberFormat('ru-RU');
