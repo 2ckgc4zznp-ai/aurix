@@ -319,6 +319,105 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .success-number{border-color:#c084fc55;color:#f5d0fe}
 @media(prefers-reduced-motion:no-preference){.hero-art{animation:aurixGlow 8s ease-in-out infinite alternate}@keyframes aurixGlow{from{box-shadow:inset 0 1px 0 #ffffff1c,0 24px 70px rgba(45,18,85,.28)}to{box-shadow:inset 0 1px 0 #ffffff1c,0 28px 90px rgba(139,92,246,.23)}}}
 
+
+/* AURIX — iconography, rhythm and alignment refinement */
+:root{--content:1120px}
+.shell{width:min(calc(100% - 44px),var(--content))}
+.topbar{min-height:88px}
+.brand{gap:13px}.brand-name{letter-spacing:3.8px}.brand-caption{letter-spacing:2.8px}
+.top-actions{gap:13px}
+.hero{grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:clamp(38px,6vw,76px);padding:88px 0 70px}
+.hero h1{max-width:650px;font-size:clamp(46px,6.5vw,74px);line-height:1.02;letter-spacing:-3.8px}
+.hero-copy{max-width:510px;font-size:15px;line-height:1.8}
+.hero-art{min-height:350px}
+.trust-strip{margin-bottom:76px}
+.trust-item{padding:20px 23px;gap:14px}
+.trust-copy strong{font-size:12px;line-height:1.35}
+.trust-copy span{font-size:10px;line-height:1.5}
+.section{padding-bottom:78px}
+.section-heading{align-items:end;gap:32px;margin-bottom:25px}
+.section-heading h2{line-height:1.16;letter-spacing:-1.1px}
+.section-description{max-width:410px;line-height:1.75}
+.catalog-toolbar{margin-bottom:20px}
+.products{gap:18px}
+.product{min-height:300px;padding:24px;border-radius:22px}
+.product-top{min-height:54px}
+.product-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center}
+.product-icon svg{width:25px;height:25px;display:block}
+.product-index{font-size:10px;letter-spacing:1.6px}
+.product-label{margin:22px 0 9px;font-size:10px;letter-spacing:1.7px;line-height:1.4}
+.product h3{max-width:95%;font-size:20px;line-height:1.28;letter-spacing:-.45px;text-wrap:balance}
+.product p{max-width:48ch;margin:11px 0 24px;font-size:12px;line-height:1.75}
+.product-bottom{align-items:center;gap:15px;padding-top:5px}
+.price-caption{font-size:9px;letter-spacing:.8px;line-height:1.5}
+.product-price{font-size:16px;line-height:1.35}
+.add-button{min-height:42px;min-width:116px;padding:11px 14px;border-radius:12px;white-space:nowrap}
+.add-button svg{width:15px;height:15px;flex:0 0 auto}
+.process-section{padding:32px;border-radius:24px}
+.process-grid{gap:28px;margin-top:28px}
+.process-step{padding-top:17px}
+.step-num{font-size:10px;letter-spacing:1.5px}
+.process-step h3{font-size:15px;line-height:1.35;margin:14px 0 8px}
+.process-step p{font-size:12px;line-height:1.75;max-width:34ch}
+.faq-section{padding-bottom:76px}
+.faq-list summary{min-height:62px;padding:19px 4px;font-size:13px;line-height:1.5}
+.faq-list details p{font-size:12px;line-height:1.8;max-width:720px}
+.last-cta{padding:30px 32px;gap:28px;border-radius:22px}
+.last-cta h2{line-height:1.25}.last-cta p{line-height:1.65}
+.footer{padding:28px 0 14px;letter-spacing:1.5px}
+.drawer{padding:26px}
+.drawer-header{align-items:center}
+.drawer-header h2{line-height:1.2}
+.drawer-item{min-height:65px;gap:18px}
+.drawer-item>div{min-width:0}.drawer-item strong{line-height:1.4}.drawer-item small{line-height:1.5}
+.field{gap:8px;margin:15px 0}
+.field label{line-height:1.5}
+.field input,.field textarea{min-height:46px;line-height:1.5}
+.field textarea{min-height:88px}
+.consent{line-height:1.65}
+.submit-order{min-height:48px}
+@media(max-width:700px){
+ .shell{width:min(calc(100% - 34px),var(--content))}
+ .hero{grid-template-columns:1fr;gap:28px;padding:57px 0 48px}
+ .hero h1{max-width:620px;line-height:1.04;letter-spacing:-2.7px}
+ .hero-art{min-height:250px}
+ .trust-strip{margin-bottom:58px}
+ .section{padding-bottom:58px}
+ .section-heading{margin-bottom:20px}
+ .products{gap:13px}
+ .product{min-height:280px;padding:20px}
+ .process-section{padding:23px}
+ .process-grid{gap:20px}
+}
+@media(max-width:480px){
+ .shell{width:min(calc(100% - 30px),var(--content))}
+ .topbar{min-height:72px}
+ .hero{padding-top:48px;gap:24px}
+ .hero h1{font-size:clamp(39px,10.7vw,52px);letter-spacing:-2.4px;line-height:1.06}
+ .hero-copy{font-size:13px;line-height:1.75}
+ .hero-art{min-height:220px}
+ .trust-strip{margin-bottom:49px}
+ .section{padding-bottom:52px}
+ .section-heading{display:block}
+ .section-description{margin-top:11px}
+ .product{min-height:unset;padding:19px}
+ .product-icon{width:48px;height:48px;border-radius:15px}
+ .product-icon svg{width:23px;height:23px}
+ .product-label{margin-top:18px}
+ .product h3{font-size:19px;line-height:1.3}
+ .product p{font-size:12px;line-height:1.7;margin:9px 0 18px}
+ .product-bottom{align-items:center}
+ .add-button{min-width:106px;min-height:40px;padding:10px}
+ .process-section{padding:20px}
+ .process-grid{gap:17px}
+ .process-step{grid-template-columns:92px minmax(0,1fr);column-gap:10px}
+ .process-step h3{font-size:13px;line-height:1.4}
+ .process-step p{font-size:11px;line-height:1.7}
+ .last-cta{padding:23px;gap:17px}
+ .footer{align-items:flex-start;flex-direction:column;gap:8px}
+ .drawer{padding:20px}
+}
+
 </style>
 </head>
 <body>
@@ -412,7 +511,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   function createProductCard(item,index){
     const card=document.createElement('article');card.className='product';
     const top=document.createElement('div');top.className='product-top';
-    const icon=document.createElement('div');icon.className='product-icon';icon.setAttribute('aria-hidden','true');icon.textContent=item.icon||'◇';
+    const icon=document.createElement('div');icon.className='product-icon';icon.setAttribute('aria-hidden','true');
+    const iconKey=(String(item.name||'')+' '+String(item.category||'')+' '+String(item.label||'')).toLowerCase();
+    const iconPaths=[
+      {match:/лендинг|landing|сайт|web|веб|магазин|разработк/,path:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13h8M8 16h5"/>'},
+      {match:/дизайн|логотип|бренд|фирмен|айдентик/,path:'<path d="m12 3 2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>'},
+      {match:/бот|telegram|телеграм|автомат/,path:'<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>'},
+      {match:/контент|текст|копирайт|seo|продвиж/,path:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'},
+      {match:/консульт|аудит|анализ|поддерж/,path:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.7 1.3-1.7 2.7M12 17h.01"/>'}
+    ];
+    const chosen=iconPaths.find(entry=>entry.match.test(iconKey));
+    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+(chosen?chosen.path:'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>')+'</svg>';
     const number=document.createElement('span');number.className='product-index';number.textContent='A / '+String(index+1).padStart(2,'0');top.append(icon,number);
     const label=document.createElement('div');label.className='product-label';label.textContent=item.label||item.category;
     const title=document.createElement('h3');title.textContent=item.name;
