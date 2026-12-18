@@ -398,7 +398,6 @@ button:active, a.primary-link:active {
   line-height:1;text-shadow:0 0 9px rgba(218,204,255,.28);
   will-change:transform;animation:snowfall-drift var(--snow-duration) linear var(--snow-delay) infinite;
 }
-.snowfall.is-scrolling .snowfall-flake{animation-play-state:paused}
 @keyframes snowfall-drift{
   0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
   50%{transform:translate3d(var(--snow-drift),48vh,0) rotate(90deg)}
@@ -702,13 +701,6 @@ button:active, a.primary-link:active {
       flake.style.setProperty('--snow-opacity', (0.20 + Math.random() * 0.36).toFixed(2));
       snowLayer.appendChild(flake);
     }
-    // Freeze the decorative flakes while the page is scrolling, then resume gently.
-    let snowResumeTimer;
-    window.addEventListener('scroll', () => {
-      snowLayer.classList.add('is-scrolling');
-      window.clearTimeout(snowResumeTimer);
-      snowResumeTimer = window.setTimeout(() => snowLayer.classList.remove('is-scrolling'), 220);
-    }, { passive: true });
   }
 
   renderCart();loadCatalog();
