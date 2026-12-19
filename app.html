@@ -571,6 +571,20 @@ button:active, a.primary-link:active {
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#080711'); tg.setBackgroundColor('#080711'); } catch (_) {} }
   const state={items:[],cart:new Set(),category:'Все',submitting:false};
+  const CART_STORAGE_KEY='aurix_cart_v1';
+  function persistCart(){
+    try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify([...state.cart]));}
+    catch(error){console.warn('Не удалось сохранить корзину:',error.message);}
+  }
+  function restoreCart(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||'[]');
+      if(Array.isArray(saved))state.cart=new Set(saved.filter(id=>typeof id==='string'));
+    }catch(error){
+      state.cart.clear();
+      try{localStorage.removeItem(CART_STORAGE_KEY);}catch(_){}
+    }
+  }
   const $=id=>document.getElementById(id);
   const numberFormat=new Intl.NumberFormat('ru-RU');
   const money=value=>numberFormat.format(Number(value||0))+' ₽';
@@ -620,7 +634,7 @@ button:active, a.primary-link:active {
     const button=document.createElement('button'),selected=state.cart.has(item.id);
     button.type='button';button.className='add-button'+(selected?' added':'');button.setAttribute('aria-pressed',String(selected));button.setAttribute('aria-label',(selected?'Убрать из корзины: ':'Добавить в корзину: ')+item.name);
     button.innerHTML=selected?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Выбрано':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить';
-    button.addEventListener('click',function(){if(state.cart.has(item.id))state.cart.delete(item.id);else state.cart.add(item.id);renderProducts();renderCart();if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();});
+    button.addEventListener('click',function(){if(state.cart.has(item.id))state.cart.delete(item.id);else state.cart.add(item.id);persistCart();renderProducts();renderCart();if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();});
     bottom.append(priceWrap,button);card.append(top,label,title,description,bottom);return card;
   }
   function renderProducts(){
@@ -639,7 +653,7 @@ button:active, a.primary-link:active {
       const info=document.createElement('div'),name=document.createElement('strong'),price=document.createElement('small');
       name.textContent=item.name;price.textContent=item.priceLabel||(item.price?'от '+money(item.price):'Стоимость по запросу');info.append(name,price);
       const remove=document.createElement('button');remove.className='remove-item';remove.type='button';remove.textContent='Убрать';remove.setAttribute('aria-label','Убрать '+item.name+' из корзины');
-      remove.addEventListener('click',()=>{state.cart.delete(item.id);renderProducts();renderCart();});
+      remove.addEventListener('click',()=>{state.cart.delete(item.id);persistCart();renderProducts();renderCart();});
       row.append(info,remove);list.appendChild(row);
     });
   }
@@ -678,6 +692,10 @@ button:active, a.primary-link:active {
       const data=await response.json();
       if(!data||!Array.isArray(data.items))throw new Error('Сервер вернул некорректный каталог.');
       state.items=data.items.filter(item=>item&&typeof item.id==='string'&&typeof item.name==='string'&&typeof item.description==='string'&&typeof item.category==='string'&&Number.isSafeInteger(Number(item.price))&&Number(item.price)>=0);
+      restoreCart();
+      const validIds=new Set(state.items.map(item=>item.id));
+      state.cart=new Set([...state.cart].filter(id=>validIds.has(id)));
+      persistCart();
       syncEstimatorPrices(state.items);renderProducts();renderCart();if(!state.items.length)throw new Error('Каталог пока пуст.');
     }catch(error){
       productsNode.replaceChildren();const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз.';
@@ -728,7 +746,7 @@ button:active, a.primary-link:active {
         body:JSON.stringify({customerName:$('customerName').value.trim(),contact:$('contact').value.trim(),comment:$('comment').value.trim(),consent:$('consent').checked,items:items.map(item=>({id:item.id}))})
       });
       const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку. Попробуйте ещё раз.');
-      state.cart.clear();renderProducts();renderCart();form.reset();$('cartContent').hidden=true;$('successState').hidden=false;$('successNumber').textContent='Заявка №'+result.id;
+      state.cart.clear();persistCart();renderProducts();renderCart();form.reset();$('cartContent').hidden=true;$('successState').hidden=false;$('successNumber').textContent='Заявка №'+result.id;
       if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
     }catch(error){
       const message=error.name==='AbortError'?'Сервер долго не отвечает. Проверьте соединение и отправьте заявку ещё раз.':error.message||'Ошибка соединения. Попробуйте ещё раз.';
