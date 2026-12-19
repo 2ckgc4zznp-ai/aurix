@@ -552,7 +552,7 @@ function verifyTelegramInitData(initData) {
     return null;
   }
 }
-app.get('/', (req, res) => res.redirect(302, '/app'));
+app.get('/', (req, res) => {\n  const language = String(req.get('accept-language') || '').toLowerCase();\n  res.redirect(302, language.startsWith('en') ? '/en' : '/app');\n});
 app.get('/en', (req, res) => {\n  res.set('Cache-Control', 'public, max-age=300');\n  res.sendFile(path.join(__dirname, 'en.html'));\n});\napp.get('/app', (req, res) => {
   res.set('Cache-Control', 'private, no-store, max-age=0');
   res.set('Pragma', 'no-cache');
