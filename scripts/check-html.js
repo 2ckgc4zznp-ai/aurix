@@ -62,5 +62,8 @@ if (!html.includes('prefers-reduced-motion:reduce') && !html.includes('prefers-r
 if (!html.includes('snow-ground') || !html.includes('animationiteration')) throw new Error('Snow accumulation effect is missing.');
 if (html.includes('ориентир)') || html.includes('+1 000 ₽') || html.includes('+1 500 ₽')) throw new Error('Estimator must not invent unapproved add-on prices.');
 if (!html.includes('syncEstimatorPrices(state.items)') || !html.includes('data-product-id="landing"')) throw new Error('Estimator must use live catalog prices.');
+if (!html.includes("const CART_STORAGE_KEY='aurix_cart_v1'") || !html.includes('restoreCart();') || !html.includes('persistCart();')) {
+  throw new Error('Cart must persist safely across Mini App reloads and discard unknown product ids.');
+}
 if (!server.includes('WHERE telegram_user_id = ?') || !server.includes('req.telegramUser.id')) throw new Error('Client account query must be scoped to the authenticated Telegram user.');
 console.log('AURIX quality checks passed: server, authenticated account, unique HTML ids, accessibility, catalog, checkout, support and ' + inlineScripts.length + ' Mini App script block(s).');
