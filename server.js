@@ -665,7 +665,7 @@ app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
   const website = clean(req.body?.website); // honeypot field
   if (website) return res.status(201).json({ ok: true });
   if (name.length < 2 || name.length > 80 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 ||
       service.length < 2 || service.length > 100 ||
       details.length < 10 || details.length > 2000 ||
       req.body?.consent !== true) {
@@ -677,14 +677,14 @@ app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
     'Email: ' + email,
     'Service: ' + service,
     'Project details: ' + details
-  ].join('\\n');
+  ].join('\n');
   const result = db.prepare(`
     INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
     VALUES(?,?,?,?,?,?,?)
   `).run('website', '', name, service, 'Quote requested', message, 'website_en');
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
   try {
-    await notifyAdmin('NEW WEBSITE ENQUIRY\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+    await notifyAdmin('NEW WEBSITE ENQUIRY\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   } catch (error) {
     console.error('Could not notify admin about website enquiry:', error.message);
   }
