@@ -654,6 +654,43 @@ app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res
   res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
 });
 
+// Public English website enquiry form. No Telegram identity is required.
+const publicEnquiryLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Too many requests. Please try again later.' } });
+app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
+  const clean = value => String(value ?? '').trim();
+  const name = clean(req.body?.name);
+  const email = clean(req.body?.email).toLowerCase();
+  const service = clean(req.body?.service);
+  const details = clean(req.body?.details);
+  const website = clean(req.body?.website); // honeypot field
+  if (website) return res.status(201).json({ ok: true });
+  if (name.length < 2 || name.length > 80 ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160 ||
+      service.length < 2 || service.length > 100 ||
+      details.length < 10 || details.length > 2000 ||
+      req.body?.consent !== true) {
+    return res.status(400).json({ error: 'Please check your details and consent, then try again.' });
+  }
+  const message = [
+    'New enquiry from the AURIX English website',
+    'Name: ' + name,
+    'Email: ' + email,
+    'Service: ' + service,
+    'Project details: ' + details
+  ].join('\\n');
+  const result = db.prepare(`
+    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
+    VALUES(?,?,?,?,?,?,?)
+  `).run('website', '', name, service, 'Quote requested', message, 'website_en');
+  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
+  try {
+    await notifyAdmin('NEW WEBSITE ENQUIRY\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  } catch (error) {
+    console.error('Could not notify admin about website enquiry:', error.message);
+  }
+  res.status(201).json({ ok: true, id: result.lastInsertRowid });
+});
+
 app.post('/api/support', orderLimiter, requireTelegramUser, async (req, res) => {
   const user = req.telegramUser;
   const name = String(req.body?.name ?? '').trim().slice(0, 60);
