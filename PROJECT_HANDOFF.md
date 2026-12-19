@@ -64,3 +64,14 @@ AURIX is a Telegram Mini App / web studio storefront for presenting web-developm
 - Do not claim the system is fully secure or fully tested without evidence.
 
 This file is a handoff note. The complete source code and its commit history remain in the GitHub repository.
+
+## International website update — 2026-12-19
+- Added English landing page: `en.html`, served at `/en`.
+- Root route now selects `/en` for browsers whose preferred language begins with English; otherwise it opens `/app`.
+- Added EN and Русский language switches between the English and Russian storefronts.
+- Added public enquiry endpoint `POST /api/public-enquiries` with input validation, consent requirement, a honeypot field and rate limiting.
+- English website enquiries are stored in the existing SQLite orders table with source `website_en` and are sent to the existing Telegram admin notification workflow.
+- No payment provider is connected. The English site asks customers to request a quote; payment terms must be agreed separately.
+- The English site has a concept-portfolio notice and does not claim demo work as paid client work.
+- Deployment of commit `a16febeff547fd106d6fdb8de270fbc2f289f23f` reported SUCCESS. Subsequent language-switch commits are in GitHub and require deployment verification.
+- Live end-to-end submission of an English enquiry has not yet been tested; do not claim it has been tested.
