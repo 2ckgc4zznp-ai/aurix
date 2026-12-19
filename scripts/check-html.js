@@ -5,6 +5,8 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const htmlPath = path.join(root, 'app.html');
 const serverPath = path.join(root, 'server.js');
+const englishPath = path.join(root, 'en.html');
+if (!fs.existsSync(englishPath)) throw new Error('English landing page is missing: ' + englishPath);
 if (!fs.existsSync(htmlPath)) throw new Error('Mini App page is missing: ' + htmlPath);
 if (!fs.existsSync(serverPath)) throw new Error('Server file is missing: ' + serverPath);
 
@@ -18,7 +20,7 @@ if (!server.includes("req.body?.consent !== true")) {
 if (!server.includes("app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {")) {
   throw new Error('Store order route must validate Telegram init data before processing and await admin notification.');
 }
-if (!server.includes("path.join(__dirname, 'app.html')")) {
+if (!server.includes("path.join(__dirname, 'app.html')") || !server.includes("path.join(__dirname, 'en.html')") || !server.includes("app.post('/api/public-enquiries'")) {
   throw new Error('Mini App route does not point to the tracked app.html file.');
 }
 const priceCommand = server.match(/bot\.command\('setstoreprice'[\s\S]*?\.split\(\/([^/]+)\/\)/);
@@ -32,6 +34,10 @@ if (!orderJoin || orderJoin[1] !== '\\n') {
 
 if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'") || !server.includes("app.post('/api/support'") || !server.includes("app.get('/api/account', requireTelegramUser")) {
   throw new Error('Store catalog, checkout, or support endpoint is missing.');
+}
+const english = fs.readFileSync(englishPath, 'utf8');
+for (const required of ['<html lang="en">','id="enquiryForm"','/api/public-enquiries','name="email"','name="service"','id="consent"']) {
+  if (!english.includes(required)) throw new Error('English website is missing required element: ' + required);
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
 for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','aria-label="Основная навигация"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
