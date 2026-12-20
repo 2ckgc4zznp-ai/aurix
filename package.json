@@ -5,8 +5,9 @@
   "description": "AURIX Digital Studio Telegram bot and Mini App",
   "main": "server.js",
   "scripts": {
+    "build": "npm run check",
     "start": "node server.js",
-    "prestart": "node --check server.js && node scripts/check-html.js",
+    "prestart": "npm run check",
     "dev": "node --watch server.js",
     "check": "node --check server.js && node scripts/check-html.js"
   },
