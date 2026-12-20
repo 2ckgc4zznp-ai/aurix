@@ -559,7 +559,8 @@ app.get('/', (req, res) => {
 app.get('/en', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   res.sendFile(path.join(__dirname, 'en.html'));
-});\napp.get('/app', (req, res) => {
+});
+app.get('/app', (req, res) => {
   res.set('Cache-Control', 'private, no-store, max-age=0');
   res.set('Pragma', 'no-cache');
   res.sendFile(path.join(__dirname, 'app.html'));
