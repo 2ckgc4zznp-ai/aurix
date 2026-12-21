@@ -117,7 +117,7 @@ const putSetting = db.prepare(`
 for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) putSetting.run(key, value);
 
 const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || '').trim();
-if (ADMIN_ID && !/^\\d+$/.test(ADMIN_ID)) {
+if (ADMIN_ID && !/^\d+$/.test(ADMIN_ID)) {
   console.error('ADMIN_TELEGRAM_ID должен содержать только цифры.');
   process.exit(1);
 }
@@ -540,7 +540,7 @@ function sendHtmlPage(filePath, res) {
   fs.readFile(filePath, 'utf8', (error, html) => {
     if (error) return res.status(500).json({ error: 'Не удалось загрузить страницу.' });
     const nonce = res.locals.cspNonce;
-    const safeHtml = html.replace(/<script(?![^>]*\\bsrc=)/gi, `<script nonce="${nonce}"`);
+    const safeHtml = html.replace(/<script(?![^>]*\bsrc=)/gi, \`<script nonce="\${nonce}"\`);
     res.type('html').send(safeHtml);
   });
 }
