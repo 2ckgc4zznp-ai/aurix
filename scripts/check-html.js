@@ -17,10 +17,10 @@ if (!server.includes("https://web.telegram.org")) {
 if (!server.includes("req.body?.consent !== true")) {
   throw new Error('Server must validate explicit order consent.');
 }
-if (!server.includes("app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res) => {")) {
+if (!server.includes("app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHandler(async (req, res) => {")) {
   throw new Error('Store order route must authenticate Telegram init data before applying the per-user rate limit.');
 }
-for (const required of ["frameguard: false", "scriptSrcAttr: [\"'none'\"]", "86400", "keyGenerator: req => `telegram:${req.telegramUser.id}`", "WHERE id=? AND status IN", "onStart: () => console.log", "Дата (UTC):", "ADMIN_TELEGRAM_ID должен содержать только цифры", "conversationCleanup.unref()", "process.exit(1)"]) {
+for (const required of ["frameguard: false", "scriptSrcAttr: [\"'none'\"]", "86400", "keyGenerator: req => `telegram:${req.telegramUser.id}`", "WHERE id=? AND status IN", "onStart: () => console.log", "const asyncHandler = handler =>", "persistOrderOnce", "request_id TEXT", "request_hash TEXT", "!isValidRequestId(requestId)", "telegramSupportLimiter", "Дата (UTC):", "ADMIN_TELEGRAM_ID должен содержать только цифры", "conversationCleanup.unref()", "process.exit(1)"]) {
   if (!server.includes(required)) throw new Error('Server hardening check failed: ' + required);
 }
 if (server.includes("scriptSrc: [\"'self'\", 'https://telegram.org', \"'unsafe-inline'\"]")) {
