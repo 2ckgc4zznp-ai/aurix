@@ -45,8 +45,31 @@ if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.po
   throw new Error('Store catalog, checkout, or support endpoint is missing.');
 }
 const english = fs.readFileSync(englishPath, 'utf8');
-for (const required of ['<html lang="en">','id="enquiryForm"','/api/public-enquiries','name="email"','name="service"','id="consent"']) {
+for (const required of ['<html lang="en">','id="enquiryForm"','/api/public-enquiries','name="email"','name="service"','id="consent"','requestId:getEnquiryRequestId()','new AbortController()']) {
   if (!english.includes(required)) throw new Error('English website is missing required element: ' + required);
+}
+const englishIds = [...english.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const duplicateEnglishIds = englishIds.filter((id, index) => englishIds.indexOf(id) !== index);
+if (duplicateEnglishIds.length) throw new Error('Duplicate English page ids found: ' + [...new Set(duplicateEnglishIds)].join(', '));
+const extractInlineScripts = source => [...source.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  .map(match => match[1]).filter(source => source.trim().length > 0);
+const englishScripts = extractInlineScripts(english);
+if (englishScripts.length === 0) throw new Error('No inline English website script found.');
+englishScripts.forEach((source, index) => {
+  try { new Function(source); }
+  catch (error) { throw new Error('English website JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message); }
+});
+if (/\\son[a-z]+\\s*=/i.test(html) || /\\son[a-z]+\\s*=/i.test(english)) {
+  throw new Error('Inline HTML event handlers are forbidden by script-src-attr.');
+}
+if (!html.includes('requestId:getRequestId(ORDER_REQUEST_KEY)') || !html.includes('clearRequestId(ORDER_REQUEST_KEY)')) {
+  throw new Error('Mini App checkout must reuse and clear idempotency keys safely.');
+}
+const gitignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
+if (!gitignore.includes('.env') || !gitignore.includes('data/')) throw new Error('.gitignore must exclude secrets and SQLite runtime data.');
+const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
+if (!envExample.includes('BOT_TOKEN=') || !envExample.includes('PUBLIC_BASE_URL=') || !envExample.includes('ADMIN_TELEGRAM_ID=')) {
+  throw new Error('.env.example is missing a required configuration variable.');
 }
 const html = fs.readFileSync(htmlPath, 'utf8');
 for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','aria-label="Основная навигация"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
