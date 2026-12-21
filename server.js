@@ -540,7 +540,7 @@ function sendHtmlPage(filePath, res) {
   fs.readFile(filePath, 'utf8', (error, html) => {
     if (error) return res.status(500).json({ error: 'Не удалось загрузить страницу.' });
     const nonce = res.locals.cspNonce;
-    const safeHtml = html.replace(/<script(?![^>]*\bsrc=)/gi, \`<script nonce="\${nonce}"\`);
+    const safeHtml = html.replace(/<script(?![^>]*\bsrc=)/gi, '<script nonce="' + nonce + '"');
     res.type('html').send(safeHtml);
   });
 }
