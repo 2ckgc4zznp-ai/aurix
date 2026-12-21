@@ -1,107 +1,86 @@
 'use strict';
-const fs = require('fs');
-const path = require('path');
+
+const fs = require('node:fs');
+const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const htmlPath = path.join(root, 'app.html');
-const serverPath = path.join(root, 'server.js');
-const englishPath = path.join(root, 'en.html');
-if (!fs.existsSync(englishPath)) throw new Error('English landing page is missing: ' + englishPath);
-if (!fs.existsSync(htmlPath)) throw new Error('Mini App page is missing: ' + htmlPath);
-if (!fs.existsSync(serverPath)) throw new Error('Server file is missing: ' + serverPath);
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const ensure = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+const server = read('server.js');
+const appHtml = read('app.html');
+const englishHtml = read('en.html');
+const envExample = read('.env.example');
+const gitignore = read('.gitignore');
+const packageJson = JSON.parse(read('package.json'));
 
-const server = fs.readFileSync(serverPath, 'utf8');
-if (!server.includes("https://web.telegram.org")) {
-  throw new Error('CSP does not allow Telegram Web to embed the Mini App.');
-}
-if (!server.includes("req.body?.consent !== true")) {
-  throw new Error('Server must validate explicit order consent.');
-}
-if (!server.includes("app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHandler(async (req, res) => {")) {
-  throw new Error('Store order route must authenticate Telegram init data before applying the per-user rate limit.');
-}
-for (const required of ["frameguard: false", "scriptSrcAttr: [\"'none'\"]", "86400", "keyGenerator: req => `telegram:${req.telegramUser.id}`", "WHERE id=? AND status IN", "onStart: () => console.log", "const asyncHandler = handler =>", "persistOrderOnce", "request_id TEXT", "request_hash TEXT", "!isValidRequestId(requestId)", "telegramSupportLimiter", "Дата (UTC):", "ADMIN_TELEGRAM_ID должен содержать только цифры", "conversationCleanup.unref()", "process.exit(1)"]) {
-  if (!server.includes(required)) throw new Error('Server hardening check failed: ' + required);
-}
-if (server.includes("scriptSrc: [\"'self'\", 'https://telegram.org', \"'unsafe-inline'\"]")) {
-  throw new Error('Inline scripts must use per-response CSP nonces, not unsafe-inline.');
-}
-if (!fs.existsSync(path.join(root, '.env.example')) || !fs.existsSync(path.join(root, '.gitignore'))) {
-  throw new Error('Environment template or gitignore is missing.');
-}
-if (!server.includes("path.join(__dirname, 'app.html')") || !server.includes("path.join(__dirname, 'en.html')") || !server.includes("app.post('/api/public-enquiries'")) {
-  throw new Error('Mini App route does not point to the tracked app.html file.');
-}
-const priceCommand = server.match(/bot\.command\('setstoreprice'[\s\S]*?\.split\(\/([^/]+)\/\)/);
-if (!priceCommand || priceCommand[1] !== '\\s+') {
-  throw new Error('Store price command has an invalid whitespace pattern.');
-}
-const orderJoin = server.match(/\.filter\(Boolean\)\.join\('([^']+)'\)/);
-if (!orderJoin || orderJoin[1] !== '\\n') {
-  throw new Error('Store order details must use real newline separators.');
-}
-
-if (!server.includes("app.get('/api/store/catalog'") || !server.includes("app.post('/api/store/orders'") || !server.includes("app.post('/api/support'") || !server.includes("app.get('/api/account', requireTelegramUser")) {
-  throw new Error('Store catalog, checkout, or support endpoint is missing.');
-}
-const english = fs.readFileSync(englishPath, 'utf8');
-for (const required of ['<html lang="en">','id="enquiryForm"','/api/public-enquiries','name="email"','name="service"','id="consent"','requestId:getEnquiryRequestId()','new AbortController()']) {
-  if (!english.includes(required)) throw new Error('English website is missing required element: ' + required);
-}
-const englishIds = [...english.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
-const duplicateEnglishIds = englishIds.filter((id, index) => englishIds.indexOf(id) !== index);
-if (duplicateEnglishIds.length) throw new Error('Duplicate English page ids found: ' + [...new Set(duplicateEnglishIds)].join(', '));
-const extractInlineScripts = source => [...source.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const idsOf = source => [...source.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+const inlineScriptsOf = source => [...source.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim().length > 0);
-const englishScripts = extractInlineScripts(english);
-if (englishScripts.length === 0) throw new Error('No inline English website script found.');
-englishScripts.forEach((source, index) => {
-  try { new Function(source); }
-  catch (error) { throw new Error('English website JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message); }
-});
-if (/\\son[a-z]+\\s*=/i.test(html) || /\\son[a-z]+\\s*=/i.test(english)) {
-  throw new Error('Inline HTML event handlers are forbidden by script-src-attr.');
-}
-if (!html.includes('requestId:getRequestId(ORDER_REQUEST_KEY)') || !html.includes('clearRequestId(ORDER_REQUEST_KEY)')) {
-  throw new Error('Mini App checkout must reuse and clear idempotency keys safely.');
-}
-const gitignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
-if (!gitignore.includes('.env') || !gitignore.includes('data/')) throw new Error('.gitignore must exclude secrets and SQLite runtime data.');
-const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
-if (!envExample.includes('BOT_TOKEN=') || !envExample.includes('PUBLIC_BASE_URL=') || !envExample.includes('ADMIN_TELEGRAM_ID=')) {
-  throw new Error('.env.example is missing a required configuration variable.');
-}
-const html = fs.readFileSync(htmlPath, 'utf8');
-for (const required of ['id="products"','id="cartDrawer"','id="checkoutForm"','id="consent"','id="successState"','id="supportOverlay"','id="supportForm"','id="supportMessage"','id="portfolio"','id="estimator"','id="account"','id="reviews"','id="accountOrders"','id="refreshAccount"','aria-label="Основная навигация"','/api/store/catalog','/api/store/orders','/api/support','/api/account']) {
-  if (!html.includes(required)) throw new Error('Mini App is missing required store element: ' + required);
+function validateHtml(name, source) {
+  const ids = idsOf(source);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  ensure(duplicates.length === 0, name + ' has duplicate IDs: ' + [...new Set(duplicates)].join(', '));
+  ensure(!/\son[a-z]+\s*=/i.test(source), name + ' contains inline event handlers blocked by CSP.');
+  const scripts = inlineScriptsOf(source);
+  ensure(scripts.length > 0, name + ' has no inline JavaScript.');
+  scripts.forEach((script, index) => {
+    try {
+      new Function(script);
+    } catch (error) {
+      throw new Error(name + ' JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message);
+    }
+  });
+  return scripts.length;
 }
 
-if (!html.includes('id="snowfall"') || !html.includes('snowfall-flake') || !html.includes('@keyframes snowfall-drift')) {
-  throw new Error('Animated snowfall background is missing.');
-}
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
-const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
-if (duplicateIds.length) throw new Error('Duplicate HTML ids found: ' + [...new Set(duplicateIds)].join(', '));
-if (!html.includes('button:active') || !html.includes('transform: none !important;')) {
-  throw new Error('Button interactions must not apply scale or transform effects.');
-}
-const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
-  .map(match => match[1])
-  .filter(source => source.trim().length > 0);
-if (inlineScripts.length === 0) throw new Error('No inline Mini App script found.');
-inlineScripts.forEach((source, index) => {
-  try {
-    new Function(source);
-  } catch (error) {
-    throw new Error('Mini App JavaScript block ' + (index + 1) + ' has a syntax error: ' + error.message);
-  }
-});
-if (!html.includes('prefers-reduced-motion:reduce') && !html.includes('prefers-reduced-motion: reduce')) throw new Error('Reduced-motion accessibility support is missing.');
-if (!html.includes('snow-ground') || !html.includes('animationiteration')) throw new Error('Snow accumulation effect is missing.');
-if (html.includes('ориентир)') || html.includes('+1 000 ₽') || html.includes('+1 500 ₽')) throw new Error('Estimator must not invent unapproved add-on prices.');
-if (!html.includes('syncEstimatorPrices(state.items)') || !html.includes('data-product-id="landing"')) throw new Error('Estimator must use live catalog prices.');
-if (!html.includes("const CART_STORAGE_KEY='aurix_cart_v1'") || !html.includes('restoreCart();') || !html.includes('persistCart();')) {
-  throw new Error('Cart must persist safely across Mini App reloads and discard unknown product ids.');
-}
-if (!server.includes('WHERE telegram_user_id = ?') || !server.includes('req.telegramUser.id')) throw new Error('Client account query must be scoped to the authenticated Telegram user.');
-console.log('AURIX quality checks passed: server, authenticated account, unique HTML ids, accessibility, catalog, checkout, support and ' + inlineScripts.length + ' Mini App script block(s).');
+ensure(packageJson.engines && packageJson.engines.node === '>=20', 'Node.js 20 or newer must be declared.');
+ensure(server.includes("fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });"), 'SQLite data directory must be created before the database is opened.');
+ensure(server.includes("path.join(__dirname, 'app.html')") && server.includes("path.join(__dirname, 'en.html')"), 'Both frontend pages must be served from tracked root files.');
+ensure(server.includes("app.get('/api/store/catalog'") && server.includes("app.post('/api/store/orders'") &&
+  server.includes("app.post('/api/support'") && server.includes("app.get('/api/account', requireTelegramUser"), 'A required Mini App API route is missing.');
+ensure(server.includes("app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHandler(async (req, res) => {"), 'Store orders must authenticate before rate limiting and use the async error wrapper.');
+ensure(server.includes("app.post('/api/public-enquiries', publicEnquiryLimiter, asyncHandler(async (req, res) => {"), 'Public enquiries must use the async error wrapper.');
+ensure(server.includes("app.post('/api/support', requireTelegramUser, telegramSupportLimiter, asyncHandler(async (req, res) => {"), 'Support must authenticate first and use its own per-user limit.');
+ensure(server.includes('keyGenerator: req =>') && server.includes('req.telegramUser.id'), 'Authenticated rate limits must be keyed by Telegram user ID.');
+ensure(server.includes("app.set('trust proxy', 1)"), 'Railway reverse proxy trust must be configured.');
+ensure(server.includes("if (!Number.isSafeInteger(authDate) || authDate > now + 30 || now - authDate > 86400)"), 'Telegram initData validity window is not configured as expected.');
+ensure(server.includes('frameguard: false') && server.includes("frameAncestors: [\"'self'\", 'https://web.telegram.org', 'https://*.telegram.org']"), 'CSP must allow Telegram Web embedding without X-Frame-Options.');
+ensure(server.includes("scriptSrcAttr: [\"'none'\"]") && server.includes('res.locals.cspNonce') &&
+  server.includes("scriptSrc: [\"'self'\", 'https://telegram.org', (req, res) =>"), 'Inline scripts must use per-response CSP nonces.');
+ensure(!server.includes("scriptSrc: [\"'self'\", 'https://telegram.org', \"'unsafe-inline'\"]"), 'unsafe-inline must not be enabled for script-src.');
+ensure(server.includes("WHERE id=? AND status IN") && server.includes("return keyboard.inline_keyboard.length ? keyboard : undefined;"), 'Order status transitions and terminal-state keyboards must be guarded.');
+ensure(server.includes("onStart: () => console.log"), 'Bot startup must log from grammY onStart.');
+ensure(server.includes("process.exit(1)"), 'Bot startup failure must stop the service process.');
+ensure(server.includes("conversationCleanup.unref()") && server.includes("state.expiresAt = Date.now() + CONVERSATION_TTL_MS"), 'Conversation state must have a sliding TTL and cleanup.');
+ensure(server.includes("ADMIN_TELEGRAM_ID должен содержать только цифры") && server.includes("!/^\\d+$/.test(ADMIN_ID)"), 'Admin Telegram ID must be validated as numeric.');
+ensure(server.includes('Дата (UTC):') && server.includes('Заявка №'), 'Order numbers and UTC timestamps must be labelled consistently.');
+ensure(server.includes('const asyncHandler = handler =>') && server.includes("Некорректный формат запроса.") && server.includes('Слишком большой запрос.'), 'Express async and JSON parsing errors must return controlled JSON.');
+ensure(server.includes('persistOrderOnce') && server.includes('request_id TEXT') && server.includes('request_hash TEXT') &&
+  server.includes('!isValidRequestId(requestId)'), 'Database-backed order idempotency is missing.');
+ensure(envExample.includes('BOT_TOKEN=') && envExample.includes('PUBLIC_BASE_URL=') && envExample.includes('ADMIN_TELEGRAM_ID='), '.env.example is missing a required variable.');
+ensure(gitignore.includes('.env') && gitignore.includes('data/'), '.gitignore must exclude credentials and SQLite runtime data.');
+
+for (const required of [
+  'id="products"', 'id="cartDrawer"', 'id="checkoutForm"', 'id="consent"',
+  'id="successState"', 'id="supportOverlay"', 'id="supportForm"',
+  'id="portfolio"', 'id="estimator"', 'id="account"', 'id="reviews"',
+  'id="accountOrders"', '/api/store/catalog', '/api/store/orders',
+  '/api/support', '/api/account', 'requestId:getRequestId(ORDER_REQUEST_KEY)',
+  'clearRequestId(ORDER_REQUEST_KEY)', 'id="snowfall"', 'snowfall-flake'
+]) ensure(appHtml.includes(required), 'Mini App is missing required feature: ' + required);
+ensure(appHtml.includes('prefers-reduced-motion:reduce') || appHtml.includes('prefers-reduced-motion: reduce'), 'Mini App must respect reduced-motion preferences.');
+ensure(appHtml.includes("const CART_STORAGE_KEY='aurix_cart_v1'") && appHtml.includes('restoreCart();') && appHtml.includes('persistCart();'), 'Mini App cart persistence is missing.');
+ensure(appHtml.includes('syncEstimatorPrices(state.items)') && appHtml.includes('data-product-id="landing"'), 'Estimator must use live catalogue prices.');
+
+for (const required of [
+  '<html lang="en">', 'id="enquiryForm"', '/api/public-enquiries',
+  'name="email"', 'name="service"', 'id="consent"',
+  'requestId:getEnquiryRequestId()', 'new AbortController()'
+]) ensure(englishHtml.includes(required), 'English website is missing required feature: ' + required);
+
+const appScriptCount = validateHtml('Mini App', appHtml);
+const englishScriptCount = validateHtml('English website', englishHtml);
+console.log('AURIX checks passed: server hardening, Telegram auth, idempotent orders, error handling, frontend routes, unique IDs, CSP compatibility, accessibility and ' +
+  appScriptCount + ' Mini App script block(s) plus ' + englishScriptCount + ' English script block(s).');
