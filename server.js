@@ -174,7 +174,7 @@ function adminKeyboard() {
 }
 function formatOrder(order) {
   return [
-    `Заявка #${order.id}`,
+    `Заявка №${order.id}`,
     `Клиент: ${order.customer_name}`,
     `Telegram: ${order.username ? '@' + order.username : 'ID ' + order.telegram_user_id}`,
     `Услуга: ${order.service}`,
@@ -452,7 +452,7 @@ bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx
     .run(status, id, ...allowedPreviousStatuses);
   if (!result.changes) return ctx.reply('Статус уже изменён или такой переход недоступен. Обнови список заявок.');
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(id);
-  await ctx.reply(`Статус заявки #${id} изменён: ${STATUS_LABELS[status]}.`, { reply_markup: orderAdminKeyboard(id, status) });
+  await ctx.reply(`Статус заявки №${id} изменён: ${STATUS_LABELS[status]}.`, { reply_markup: orderAdminKeyboard(id, status) });
   try {
     await bot.api.sendMessage(order.telegram_user_id, `Обновление по заявке №${id}: статус — ${STATUS_LABELS[status]}.`);
   } catch (error) {
