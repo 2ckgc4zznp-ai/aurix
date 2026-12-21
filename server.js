@@ -493,6 +493,10 @@ bot.on('message:text', async ctx => {
     const adminState = getConversation(ctx.from.id);
     if (adminState?.step === 'admin_support_reply') {
       const answer = ctx.message.text.trim().slice(0, 3500);
+      if (answer.startsWith('/') && answer !== '/cancel') {
+        await ctx.reply('Неизвестная команда. Напиши текст ответа или отправь /cancel.');
+        return;
+      }
       if (answer === '/cancel') {
         conversation.delete(String(ctx.from.id));
         await ctx.reply('Ответ отменён.', { reply_markup: adminKeyboard() });
