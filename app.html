@@ -572,6 +572,19 @@ button:active, a.primary-link:active {
   if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#080711'); tg.setBackgroundColor('#080711'); } catch (_) {} }
   const state={items:[],cart:new Set(),category:'Все',submitting:false};
   const CART_STORAGE_KEY='aurix_cart_v1';
+  const ORDER_REQUEST_KEY='aurix_order_request_v1';
+  const requestIdCache=new Map();
+  function getRequestId(key){
+    if(requestIdCache.has(key))return requestIdCache.get(key);
+    let id='';
+    try{id=localStorage.getItem(key)||'';}catch(_){}
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){
+      id=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():'req_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2);
+      try{localStorage.setItem(key,id);}catch(_){}
+    }
+    requestIdCache.set(key,id);return id;
+  }
+  function clearRequestId(key){requestIdCache.delete(key);try{localStorage.removeItem(key);}catch(_){};}
   function persistCart(){
     try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify([...state.cart]));}
     catch(error){console.warn('Не удалось сохранить корзину:',error.message);}
@@ -743,13 +756,14 @@ button:active, a.primary-link:active {
     try{
       const response=await fetch('/api/store/orders',{
         method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},signal:controller.signal,
-        body:JSON.stringify({customerName:$('customerName').value.trim(),contact:$('contact').value.trim(),comment:$('comment').value.trim(),consent:$('consent').checked,items:items.map(item=>({id:item.id}))})
+        body:JSON.stringify({requestId:getRequestId(ORDER_REQUEST_KEY),customerName:$('customerName').value.trim(),contact:$('contact').value.trim(),comment:$('comment').value.trim(),consent:$('consent').checked,items:items.map(item=>({id:item.id}))})
       });
       const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку. Попробуйте ещё раз.');
-      state.cart.clear();persistCart();renderProducts();renderCart();form.reset();$('cartContent').hidden=true;$('successState').hidden=false;$('successNumber').textContent='Заявка №'+result.id;
+      clearRequestId(ORDER_REQUEST_KEY);state.cart.clear();persistCart();renderProducts();renderCart();form.reset();$('cartContent').hidden=true;$('successState').hidden=false;$('successNumber').textContent='Заявка №'+result.id;
       if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
     }catch(error){
-      const message=error.name==='AbortError'?'Сервер долго не отвечает. Проверьте соединение и отправьте заявку ещё раз.':error.message||'Ошибка соединения. Попробуйте ещё раз.';
+      const message=error.name==='AbortError'?'Сервер долго не отвечает. Повторная отправка безопасна: запрос будет проверен на дубликат.':error.message||'Ошибка соединения. Попробуйте ещё раз.';
+      if(message.includes('уже был отправлен с другими данными'))clearRequestId(ORDER_REQUEST_KEY);
       showStatus(message,true);if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('error');
     }finally{
       clearTimeout(timeout);state.submitting=false;button.disabled=false;
