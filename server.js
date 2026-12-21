@@ -438,7 +438,7 @@ bot.callbackQuery('admin:help', async ctx => {
   await ctx.answerCallbackQuery();
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
   await ctx.reply(
-    'КОМАНДЫ АДМИНИСТРАТОРА\n/admin — панель\n/setprice start от 700 ₽ — изменить стартовую цену\n/setprice business от 3000 ₽ — цена тарифа Бизнес\n/setprice premium от 6000 ₽ — цена Премиум\n/reply TELEGRAM_ID текст — ответить клиенту\n/myid — узнать свой Telegram ID'
+    'КОМАНДЫ АДМИНИСТРАТОРА\n/admin — панель\n/setprice start от 700 ₽ — изменить стартовую цену\n/setprice business от 3000 ₽ — цена тарифа Бизнес\n/setprice premium от 6000 ₽ — цена расширенного сайта\n/reply TELEGRAM_ID текст — ответить клиенту\n/myid — узнать свой Telegram ID'
   );
 });
 bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx => {
