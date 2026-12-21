@@ -98,20 +98,29 @@
 <footer class="wrap footer"><strong>AURIX</strong><span>WEB DESIGN · DEVELOPMENT · LAUNCH</span><span>© <span id="year"></span> AURIX</span></footer>
 <script>
 'use strict';
+function getEnquiryRequestId(){
+ const key='aurix_public_enquiry_request_v1';
+ try{const saved=localStorage.getItem(key);if(/^[A-Za-z0-9_-]{16,80}$/.test(saved||''))return saved;}catch(_){}
+ const id=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():'req_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2);
+ try{localStorage.setItem(key,id);}catch(_){}
+ return id;
+}
+function clearEnquiryRequestId(){try{localStorage.removeItem('aurix_public_enquiry_request_v1');}catch(_){}}
 document.getElementById('year').textContent=String(new Date().getFullYear());
 const form=document.getElementById('enquiryForm'),status=document.getElementById('status'),button=document.getElementById('submit');
 form.addEventListener('submit',async event=>{
  event.preventDefault();status.classList.remove('error');status.textContent='';
  if(!form.reportValidity())return;
  button.disabled=true;button.textContent='Sending…';
- const payload={name:form.name.value.trim(),email:form.email.value.trim(),service:form.service.value,details:form.details.value.trim(),website:form.website.value,consent:document.getElementById('consent').checked};
+ const payload={requestId:getEnquiryRequestId(),name:form.name.value.trim(),email:form.email.value.trim(),service:form.service.value,details:form.details.value.trim(),website:form.website.value,consent:document.getElementById('consent').checked};
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch('/api/public-enquiries',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch('/api/public-enquiries',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Your enquiry could not be sent. Please try again.');
-  form.reset();status.textContent='Thank you — your enquiry has been sent. AURIX will follow up by email.';
- }catch(error){status.textContent=error.message||'Connection error. Please try again.';status.classList.add('error');}
- finally{button.disabled=false;button.textContent='Send project enquiry ↗';}
+  clearEnquiryRequestId();form.reset();status.textContent='Thank you — your enquiry has been sent. AURIX will follow up by email.';
+ }catch(error){status.textContent=error.name==='AbortError'?'The server is taking too long. Retrying is safe; AURIX will check for duplicates.':error.message||'Connection error. Please try again.';status.classList.add('error');if(status.textContent.includes('already submitted with different details'))clearEnquiryRequestId();}
+ finally{clearTimeout(timeout);button.disabled=false;button.textContent='Send project enquiry ↗';}
 });
 </script>
 </body>
