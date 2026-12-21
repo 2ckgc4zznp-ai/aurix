@@ -1,6 +1,6 @@
 {
   "name": "aurix-telegram-platform",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "AURIX Digital Studio Telegram bot and Mini App",
   "main": "server.js",
