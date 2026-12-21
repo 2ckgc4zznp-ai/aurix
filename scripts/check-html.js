@@ -17,8 +17,17 @@ if (!server.includes("https://web.telegram.org")) {
 if (!server.includes("req.body?.consent !== true")) {
   throw new Error('Server must validate explicit order consent.');
 }
-if (!server.includes("app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {")) {
-  throw new Error('Store order route must validate Telegram init data before processing and await admin notification.');
+if (!server.includes("app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res) => {")) {
+  throw new Error('Store order route must authenticate Telegram init data before applying the per-user rate limit.');
+}
+for (const required of ["frameguard: false", "scriptSrcAttr: [\"'none'\"]", "86400", "keyGenerator: req => `telegram:${req.telegramUser.id}`", "WHERE id=? AND status IN", "onStart: () => console.log", "Дата (UTC):", "ADMIN_TELEGRAM_ID должен содержать только цифры", "conversationCleanup.unref()", "process.exit(1)"]) {
+  if (!server.includes(required)) throw new Error('Server hardening check failed: ' + required);
+}
+if (server.includes("scriptSrc: [\"'self'\", 'https://telegram.org', \"'unsafe-inline'\"]")) {
+  throw new Error('Inline scripts must use per-response CSP nonces, not unsafe-inline.');
+}
+if (!fs.existsSync(path.join(root, '.env.example')) || !fs.existsSync(path.join(root, '.gitignore'))) {
+  throw new Error('Environment template or gitignore is missing.');
 }
 if (!server.includes("path.join(__dirname, 'app.html')") || !server.includes("path.join(__dirname, 'en.html')") || !server.includes("app.post('/api/public-enquiries'")) {
   throw new Error('Mini App route does not point to the tracked app.html file.');
