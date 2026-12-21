@@ -117,6 +117,10 @@ const putSetting = db.prepare(`
 for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) putSetting.run(key, value);
 
 const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || '').trim();
+if (ADMIN_ID && !/^\\d+$/.test(ADMIN_ID)) {
+  console.error('ADMIN_TELEGRAM_ID должен содержать только цифры.');
+  process.exit(1);
+}
 const isAdmin = ctx => ADMIN_ID.length > 0 && String(ctx.from?.id) === ADMIN_ID;
 const APP_URL = PUBLIC_BASE_URL ? `${PUBLIC_BASE_URL}/app` : null;
 const conversation = new Map();
@@ -140,6 +144,13 @@ function getConversation(userId) {
   }
   return state;
 }
+const conversationCleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [key, state] of conversation) {
+    if (!Number.isFinite(state.expiresAt) || state.expiresAt <= now) conversation.delete(key);
+  }
+}, 5 * 60 * 1000);
+conversationCleanup.unref();
 
 const STATUS_LABELS = {
   new: 'Новая',
@@ -170,14 +181,14 @@ function formatOrder(order) {
     `Бюджет: ${order.budget || 'не указан'}`,
     `Описание: ${order.details || '—'}`,
     `Статус: ${STATUS_LABELS[order.status] || order.status}`,
-    `Дата: ${order.created_at}`
+    `Дата (UTC): ${order.created_at}`
   ].join('\n');
 }
 function orderAdminKeyboard(id, status) {
   const keyboard = new InlineKeyboard();
   if (status === 'new') keyboard.text('Взять в работу', `admin:status:${id}:in_progress`);
   if (status === 'in_progress') keyboard.text('Завершить', `admin:status:${id}:done`);
-  keyboard.text('Отменить', `admin:status:${id}:cancelled`);
+  if (status === 'new' || status === 'in_progress') keyboard.text('Отменить', `admin:status:${id}:cancelled`);
   return keyboard;
 }
 function settings() {
@@ -256,6 +267,10 @@ async function handleConversation(ctx) {
         .text('💡 Другая задача', 'order:service:Другая задача').row()
         .text('✖️ Отменить', 'customer:cancel')
     });
+    return true;
+  }
+  if (state.step === 'service') {
+    await ctx.reply('Выбери услугу кнопкой под предыдущим сообщением. Если кнопки не видно, отправь /cancel и начни заново командой /order.');
     return true;
   }
   if (state.step === 'budget') {
@@ -431,8 +446,11 @@ bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx
   if (!isAdmin(ctx)) return ctx.reply('Доступ закрыт.');
   const id = Number(ctx.match[1]);
   const status = ctx.match[2];
-  const result = db.prepare('UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(status, id);
-  if (!result.changes) return ctx.reply('Заявка не найдена.');
+  const allowedPreviousStatuses = status === 'in_progress' ? ['new'] : status === 'done' ? ['in_progress'] : ['new', 'in_progress'];
+  const placeholders = allowedPreviousStatuses.map(() => '?').join(',');
+  const result = db.prepare(`UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN (${placeholders})`)
+    .run(status, id, ...allowedPreviousStatuses);
+  if (!result.changes) return ctx.reply('Статус уже изменён или такой переход недоступен. Обнови список заявок.');
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(id);
   await ctx.reply(`Статус заявки #${id} изменён: ${STATUS_LABELS[status]}.`, { reply_markup: orderAdminKeyboard(id, status) });
   try {
@@ -468,6 +486,10 @@ bot.on('message:text', async ctx => {
   }
   const state = getConversation(ctx.from.id);
   if (state?.step === 'support') {
+    if (ctx.message.text.trim().startsWith('/')) {
+      await ctx.reply('Неизвестная команда. Напиши обращение обычным текстом или используй /cancel для отмены.');
+      return;
+    }
     const message = ctx.message.text.trim().slice(0, 2000);
     if (!message) {
       await ctx.reply('Сообщение не должно быть пустым. Напиши, чем помочь.');
@@ -492,11 +514,17 @@ bot.catch(error => console.error('Ошибка Telegram-бота:', error));
 app.disable('x-powered-by');
 // Railway terminates TLS and forwards the original client address through one trusted proxy.
 app.set('trust proxy', 1);
+app.use((req, res, next) => {
+  res.locals.cspNonce = crypto.randomBytes(18).toString('base64');
+  next();
+});
 app.use(helmet({
+  frameguard: false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", 'https://telegram.org', "'unsafe-inline'"],
+      scriptSrc: ["'self'", 'https://telegram.org', (req, res) => `'nonce-${res.locals.cspNonce}'`],
+      scriptSrcAttr: ["'none'"],
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", 'data:'],
       connectSrc: ["'self'"],
@@ -508,8 +536,16 @@ app.use(helmet({
 }));
 app.use(express.json({ limit: '10kb', strict: true, type: 'application/json' }));
 // Serve only the explicit Mini App route; never expose the project root or the SQLite data directory.
+function sendHtmlPage(filePath, res) {
+  fs.readFile(filePath, 'utf8', (error, html) => {
+    if (error) return res.status(500).json({ error: 'Не удалось загрузить страницу.' });
+    const nonce = res.locals.cspNonce;
+    const safeHtml = html.replace(/<script(?![^>]*\\bsrc=)/gi, `<script nonce="${nonce}"`);
+    res.type('html').send(safeHtml);
+  });
+}
 
-const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Слишком много заявок. Попробуй позже.' } });
+const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: req => `telegram:${req.telegramUser.id}`, message: { error: 'Слишком много заявок. Попробуй позже.' } });
 function requireTelegramUser(req, res, next) {
   const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
   if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
@@ -534,7 +570,8 @@ function verifyTelegramInitData(initData) {
   if (!authDateRaw || !/^\d+$/.test(authDateRaw)) return null;
   const authDate = Number(authDateRaw);
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isSafeInteger(authDate) || authDate > now + 30 || now - authDate > 300) return null;
+  // initData is signed by Telegram; accept it for up to 24 hours to support longer customer sessions.
+  if (!Number.isSafeInteger(authDate) || authDate > now + 30 || now - authDate > 86400) return null;
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => `${key}=${value}`)
@@ -558,12 +595,12 @@ app.get('/', (req, res) => {
 });
 app.get('/en', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
-  res.sendFile(path.join(__dirname, 'en.html'));
+  sendHtmlPage(path.join(__dirname, 'en.html'), res);
 });
 app.get('/app', (req, res) => {
   res.set('Cache-Control', 'private, no-store, max-age=0');
   res.set('Pragma', 'no-cache');
-  res.sendFile(path.join(__dirname, 'app.html'));
+  sendHtmlPage(path.join(__dirname, 'app.html'), res);
 });
 app.get('/health', (req, res) => res.json({ ok: true, service: 'AURIX' }));
 app.get('/api/public-config', (req, res) => {
@@ -593,7 +630,7 @@ app.get('/api/account', requireTelegramUser, (req, res) => {
   res.json({ orders });
 });
 
-app.post('/api/store/orders', orderLimiter, requireTelegramUser, async (req, res) => {
+app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res) => {
   const user = req.telegramUser;
 
   const clean = value => String(value ?? '').trim();
@@ -698,7 +735,7 @@ app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
   res.status(201).json({ ok: true, id: result.lastInsertRowid });
 });
 
-app.post('/api/support', orderLimiter, requireTelegramUser, async (req, res) => {
+app.post('/api/support', requireTelegramUser, orderLimiter, async (req, res) => {
   const user = req.telegramUser;
   const name = String(req.body?.name ?? '').trim().slice(0, 60);
   const message = String(req.body?.message ?? '').trim();
@@ -720,7 +757,7 @@ app.post('/api/support', orderLimiter, requireTelegramUser, async (req, res) => 
   res.status(201).json({ ok: true, id: result.lastInsertRowid });
 });
 
-app.post('/api/orders', orderLimiter, requireTelegramUser, (req, res) => {
+app.post('/api/orders', requireTelegramUser, orderLimiter, (req, res) => {
   const user = req.telegramUser;
   const clean = value => String(value ?? '').trim();
   const name = clean(req.body?.name);
@@ -775,16 +812,16 @@ const server = app.listen(port, async () => {
         console.error('Не удалось настроить кнопку Mini App:', error.message);
       }
     }
-    await bot.start();
-    console.log('AURIX Telegram bot запущен (long polling)');
+    await bot.start({ onStart: () => console.log('AURIX Telegram bot запущен (long polling)') });
   } catch (error) {
     console.error('Не удалось запустить Telegram-бота:', error);
-    process.exitCode = 1;
+    process.exit(1);
   }
 });
 function shutdown(signal) {
   console.log(`${signal}: завершение работы AURIX…`);
   bot.stop();
+  clearInterval(conversationCleanup);
   server.close(() => {
     db.close();
     process.exit(0);
