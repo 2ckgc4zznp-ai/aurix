@@ -448,7 +448,10 @@ bot.callbackQuery(/^admin:list:(new|all)$/, async ctx => {
     ? db.prepare("SELECT * FROM orders WHERE status='new' ORDER BY id DESC LIMIT 10").all()
     : db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 10').all();
   if (!rows.length) return ctx.reply('Заявок пока нет.');
-  for (const order of rows) await ctx.reply(formatOrder(order), { reply_markup: orderAdminKeyboard(order.id, order.status) });
+  for (const order of rows) {
+    const keyboard = orderAdminKeyboard(order.id, order.status);
+    await ctx.reply(formatOrder(order), keyboard ? { reply_markup: keyboard } : {});
+  }
 });
 bot.callbackQuery('admin:stats', async ctx => {
   await ctx.answerCallbackQuery();
@@ -476,7 +479,8 @@ bot.callbackQuery(/^admin:status:(\d+):(in_progress|done|cancelled)$/, async ctx
     .run(status, id, ...allowedPreviousStatuses);
   if (!result.changes) return ctx.reply('Статус уже изменён или такой переход недоступен. Обнови список заявок.');
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(id);
-  await ctx.reply(`Статус заявки №${id} изменён: ${STATUS_LABELS[status]}.`, { reply_markup: orderAdminKeyboard(id, status) });
+  const keyboard = orderAdminKeyboard(id, status);
+  await ctx.reply(`Статус заявки №${id} изменён: ${STATUS_LABELS[status]}.`, keyboard ? { reply_markup: keyboard } : {});
   try {
     await bot.api.sendMessage(order.telegram_user_id, `Обновление по заявке №${id}: статус — ${STATUS_LABELS[status]}.`);
   } catch (error) {
@@ -656,7 +660,7 @@ app.get('/api/account', requireTelegramUser, (req, res) => {
   res.json({ orders });
 });
 
-app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res) => {
+app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHandler(async (req, res) => {
   const user = req.telegramUser;
 
   const clean = value => String(value ?? '').trim();
@@ -664,10 +668,11 @@ app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res
   const contact = clean(req.body?.contact);
   const comment = clean(req.body?.comment);
   const requestedItems = req.body?.items;
+  const requestId = clean(req.body?.requestId);
 
   if (customerName.length < 2 || customerName.length > 60 ||
       contact.length < 3 || contact.length > 100 ||
-      comment.length > 600 ||
+      comment.length > 600 || !isValidRequestId(requestId) ||
       req.body?.consent !== true ||
       !Array.isArray(requestedItems) || requestedItems.length < 1 || requestedItems.length > STORE_PRODUCTS.length) {
     return res.status(400).json({ error: 'Проверь имя, контакт и состав заказа.' });
@@ -706,38 +711,38 @@ app.post('/api/store/orders', requireTelegramUser, orderLimiter, async (req, res
     ? 'Предварительно от ' + total.toLocaleString('ru-RU') + ' ₽'
     : 'Стоимость уточняется';
 
-  const result = db.prepare(`
-    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
-    VALUES(?,?,?,?,?,?,?)
-  `).run(
-    String(user.id),
-    String(user.username || '').slice(0, 64),
-    customerName,
-    'Заказ из магазина AURIX',
-    budget,
-    details,
-    'mini_app_store'
-  );
-
-  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
-  await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
-  res.status(201).json({ ok: true, id: result.lastInsertRowid, total, paymentRequired: false });
-});
+  const requestHash = crypto.createHash('sha256').update(JSON.stringify({ customerName, contact, comment, items: selected.map(item => item.id) })).digest('hex');
+  const saved = persistOrderOnce({
+    telegramUserId: String(user.id), requestId, requestHash,
+    insert: () => db.prepare(`
+      INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source,request_id,request_hash)
+      VALUES(?,?,?,?,?,?,?,?,?)
+    `).run(String(user.id), String(user.username || '').slice(0, 64), customerName,
+      'Заказ из магазина AURIX', budget, details, 'mini_app_store', requestId, requestHash)
+  });
+  if (saved.conflict) return res.status(409).json({ error: 'Этот запрос уже был отправлен с другими данными. Проверь личный кабинет перед повторной отправкой.' });
+  if (!saved.duplicate) {
+    const order = db.prepare('SELECT * FROM orders WHERE id=?').get(saved.id);
+    await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+  }
+  res.status(saved.duplicate ? 200 : 201).json({ ok: true, id: saved.id, total, paymentRequired: false, duplicate: saved.duplicate });
+}));
 
 // Public English website enquiry form. No Telegram identity is required.
 const publicEnquiryLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Too many requests. Please try again later.' } });
-app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
+app.post('/api/public-enquiries', publicEnquiryLimiter, asyncHandler(async (req, res) => {
   const clean = value => String(value ?? '').trim();
   const name = clean(req.body?.name);
   const email = clean(req.body?.email).toLowerCase();
   const service = clean(req.body?.service);
   const details = clean(req.body?.details);
   const website = clean(req.body?.website); // honeypot field
+  const requestId = clean(req.body?.requestId);
   if (website) return res.status(201).json({ ok: true });
   if (name.length < 2 || name.length > 80 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 ||
       service.length < 2 || service.length > 100 ||
-      details.length < 10 || details.length > 2000 ||
+      details.length < 10 || details.length > 2000 || !isValidRequestId(requestId) ||
       req.body?.consent !== true) {
     return res.status(400).json({ error: 'Please check your details and consent, then try again.' });
   }
@@ -748,20 +753,23 @@ app.post('/api/public-enquiries', publicEnquiryLimiter, async (req, res) => {
     'Service: ' + service,
     'Project details: ' + details
   ].join('\n');
-  const result = db.prepare(`
-    INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source)
-    VALUES(?,?,?,?,?,?,?)
-  `).run('website', '', name, service, 'Quote requested', message, 'website_en');
-  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(result.lastInsertRowid);
-  try {
-    await notifyAdmin('NEW WEBSITE ENQUIRY\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
-  } catch (error) {
-    console.error('Could not notify admin about website enquiry:', error.message);
+  const requestHash = crypto.createHash('sha256').update(JSON.stringify({ name, email, service, details })).digest('hex');
+  const saved = persistOrderOnce({
+    telegramUserId: 'website', requestId, requestHash,
+    insert: () => db.prepare(`
+      INSERT INTO orders(telegram_user_id,username,customer_name,service,budget,details,source,request_id,request_hash)
+      VALUES(?,?,?,?,?,?,?,?,?)
+    `).run('website', '', name, service, 'Quote requested', message, 'website_en', requestId, requestHash)
+  });
+  if (saved.conflict) return res.status(409).json({ error: 'This enquiry was already submitted with different details. Please check before sending it again.' });
+  if (!saved.duplicate) {
+    const order = db.prepare('SELECT * FROM orders WHERE id=?').get(saved.id);
+    await notifyAdmin('NEW WEBSITE ENQUIRY\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   }
-  res.status(201).json({ ok: true, id: result.lastInsertRowid });
-});
+  res.status(saved.duplicate ? 200 : 201).json({ ok: true, id: saved.id, duplicate: saved.duplicate });
+}));
 
-app.post('/api/support', requireTelegramUser, orderLimiter, async (req, res) => {
+app.post('/api/support', requireTelegramUser, telegramSupportLimiter, asyncHandler(async (req, res) => {
   const user = req.telegramUser;
   const name = String(req.body?.name ?? '').trim().slice(0, 60);
   const message = String(req.body?.message ?? '').trim();
@@ -781,9 +789,9 @@ app.post('/api/support', requireTelegramUser, orderLimiter, async (req, res) => 
     keyboard
   );
   res.status(201).json({ ok: true, id: result.lastInsertRowid });
-});
+}));
 
-app.post('/api/orders', requireTelegramUser, orderLimiter, (req, res) => {
+app.post('/api/orders', requireTelegramUser, telegramOrderLimiter, (req, res) => {
   const user = req.telegramUser;
   const clean = value => String(value ?? '').trim();
   const name = clean(req.body?.name);
