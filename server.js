@@ -61,6 +61,12 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 `);
 
+// Safe additive migrations for existing persistent SQLite volumes.
+const orderColumnNames = new Set(db.pragma('table_info(orders)').map(column => column.name));
+if (!orderColumnNames.has('request_id')) db.exec('ALTER TABLE orders ADD COLUMN request_id TEXT');
+if (!orderColumnNames.has('request_hash')) db.exec('ALTER TABLE orders ADD COLUMN request_hash TEXT');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency ON orders(telegram_user_id, request_id) WHERE request_id IS NOT NULL');
+
 const DEFAULT_SETTINGS = {
   priceStart: 'от 500 ₽',
   priceBusiness: 'от 2 500 ₽',
@@ -142,6 +148,9 @@ function getConversation(userId) {
     conversation.delete(key);
     return null;
   }
+  state.expiresAt = Date.now() + CONVERSATION_TTL_MS;
+  conversation.delete(key);
+  conversation.set(key, state);
   return state;
 }
 const conversationCleanup = setInterval(() => {
@@ -189,7 +198,22 @@ function orderAdminKeyboard(id, status) {
   if (status === 'new') keyboard.text('Взять в работу', `admin:status:${id}:in_progress`);
   if (status === 'in_progress') keyboard.text('Завершить', `admin:status:${id}:done`);
   if (status === 'new' || status === 'in_progress') keyboard.text('Отменить', `admin:status:${id}:cancelled`);
-  return keyboard;
+  return keyboard.inline_keyboard.length ? keyboard : undefined;
+}
+function persistOrderOnce({ telegramUserId, requestId, requestHash, insert }) {
+  return db.transaction(() => {
+    const existing = db.prepare('SELECT id, request_hash FROM orders WHERE telegram_user_id=? AND request_id=?').get(String(telegramUserId), requestId);
+    if (existing) {
+      return existing.request_hash === requestHash
+        ? { id: existing.id, duplicate: true }
+        : { conflict: true };
+    }
+    const result = insert();
+    return { id: result.lastInsertRowid, duplicate: false };
+  })();
+}
+function isValidRequestId(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{16,80}$/.test(value);
 }
 function settings() {
   return Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x => [x.key, x.value]));
@@ -545,7 +569,9 @@ function sendHtmlPage(filePath, res) {
   });
 }
 
-const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: req => `telegram:${req.telegramUser.id}`, message: { error: 'Слишком много заявок. Попробуй позже.' } });
+const telegramOrderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: req => `telegram:${req.telegramUser.id}`, message: { error: 'Слишком много заявок. Попробуй позже.' } });
+const telegramSupportLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: req => `telegram:${req.telegramUser.id}`, message: { error: 'Слишком много обращений. Попробуй позже.' } });
+const asyncHandler = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 function requireTelegramUser(req, res, next) {
   const user = verifyTelegramInitData(req.get('X-Telegram-Init-Data'));
   if (!user) return res.status(401).json({ error: 'Открой магазин через Telegram и попробуй ещё раз.' });
