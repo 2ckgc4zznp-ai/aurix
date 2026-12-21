@@ -715,7 +715,7 @@ app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHa
     ? 'Предварительно от ' + total.toLocaleString('ru-RU') + ' ₽'
     : 'Стоимость уточняется';
 
-  const requestHash = crypto.createHash('sha256').update(JSON.stringify({ customerName, contact, comment, items: selected.map(item => item.id) })).digest('hex');
+  const requestHash = crypto.createHash('sha256').update(JSON.stringify({ customerName, contact, comment, items: selected.map(item => ({ id: item.id, price: item.price })) })).digest('hex');
   const saved = persistOrderOnce({
     telegramUserId: String(user.id), requestId, requestHash,
     insert: () => db.prepare(`
@@ -727,7 +727,7 @@ app.post('/api/store/orders', requireTelegramUser, telegramOrderLimiter, asyncHa
   if (saved.conflict) return res.status(409).json({ error: 'Этот запрос уже был отправлен с другими данными. Проверь личный кабинет перед повторной отправкой.' });
   if (!saved.duplicate) {
     const order = db.prepare('SELECT * FROM orders WHERE id=?').get(saved.id);
-    await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+    await notifyAdmin('НОВЫЙ ЗАКАЗ ИЗ МАГАЗИНА\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   }
   res.status(saved.duplicate ? 200 : 201).json({ ok: true, id: saved.id, total, paymentRequired: false, duplicate: saved.duplicate });
 }));
@@ -768,7 +768,7 @@ app.post('/api/public-enquiries', publicEnquiryLimiter, asyncHandler(async (req,
   if (saved.conflict) return res.status(409).json({ error: 'This enquiry was already submitted with different details. Please check before sending it again.' });
   if (!saved.duplicate) {
     const order = db.prepare('SELECT * FROM orders WHERE id=?').get(saved.id);
-    await notifyAdmin('NEW WEBSITE ENQUIRY\\n\\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
+    await notifyAdmin('NEW WEBSITE ENQUIRY\n\n' + formatOrder(order), orderAdminKeyboard(order.id, order.status));
   }
   res.status(saved.duplicate ? 200 : 201).json({ ok: true, id: saved.id, duplicate: saved.duplicate });
 }));
